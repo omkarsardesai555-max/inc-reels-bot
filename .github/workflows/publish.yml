@@ -1,0 +1,31 @@
+name: publish due reels (Instagram direct mode only)
+on:
+  schedule:
+    - cron: "*/30 3-16 * * *"   # every 30 min, 08:30 to 22:00 IST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-writes
+jobs:
+  publish:
+    if: ${{ vars.PUBLISHER == 'instagram' && vars.DRY_RUN == 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m src.main publish_due
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          PUBLISHER: instagram
+          DRY_RUN: "false"
+      - name: Save queue
+        run: |
+          git config user.name "reels-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "queue update" && git pull --rebase && git push)
