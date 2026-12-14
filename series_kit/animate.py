@@ -271,16 +271,103 @@ def make_audio(cues, path, seed=0):
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 
 
+def saw(freq, t):
+    return 2 * ((freq * t) % 1) - 1
+
+
+def thump(dur=0.22, f=55):
+    t = np.arange(int(dur * SR)) / SR
+    ff = f + 40 * np.exp(-t * 30)
+    return np.sin(2 * np.pi * np.cumsum(ff) / SR) * np.exp(-t * 16)
+
+
+def tick():
+    t = np.arange(int(0.03 * SR)) / SR
+    return bp(np.random.randn(len(t)), 2500, 6000) * np.exp(-t * 200)
+
+
+def make_suspense(cues, path, seed=0):
+    """Free-running suspense bed: dissonant tremolo strings, sub drone, heartbeat that speeds up,
+    clock ticks, rising tension into one big hit, eerie tail. Not locked to the text beats."""
+    np.random.seed(seed)
+    n = int(DUR * SR)
+    t = np.arange(n) / SR
+    tens = np.clip(t / 8.4, 0, 1) ** 1.6  # tension curve 0 -> 1 until the hit
+    # sub drone, minor second beating (E1 + F1)
+    drone = np.sin(2 * np.pi * 41.2 * t) + 0.8 * np.sin(2 * np.pi * 43.65 * t)
+    mus = drone * (0.07 + 0.12 * tens)
+    # string cluster E3 F3 Bb3 B3, detuned saws, filter opens, tremolo speeds up
+    cl = np.zeros(n)
+    for f in (164.8, 174.6, 233.1, 246.9):
+        for det in (-0.4, 0.0, 0.45):
+            cl += saw(f + det, t + np.random.rand())
+    cl /= 12
+    seg = 40
+    out = np.zeros(n)
+    for k in range(seg):
+        a, b = k * n // seg, (k + 1) * n // seg
+        c = 350 + 3200 * (np.clip(((a + b) / 2 / SR) / 8.4, 0, 1)) ** 2
+        out[a:b] = lp(cl[a:b], c)
+    trem_rate = 5 + 9 * tens
+    trem = 0.55 + 0.45 * np.sin(2 * np.pi * np.cumsum(trem_rate) / SR)
+    mus += out * trem * (0.08 + 0.5 * tens) * np.clip(t / 0.8, 0, 1)
+    # eerie high tones from 3 s
+    hi_env = np.clip((t - 3.0) / 2.5, 0, 1) * 0.08
+    vib = 4 * np.sin(2 * np.pi * 5.2 * t)
+    mus += (np.sin(2 * np.pi * np.cumsum(1318.5 + vib) / SR) + np.sin(2 * np.pi * 1396.9 * t)) * hi_env
+    # opening hit with the heading
+    add(mus, boom(), cues["slam"][0], 0.9)
+    # heartbeat: lub-dub, 66 -> 120 bpm
+    tt = 1.2
+    while tt < 8.3:
+        bpm = 66 + 54 * min(1, tt / 8.3) ** 1.5
+        g = 0.35 + 0.45 * min(1, tt / 8.3)
+        add(mus, thump(), tt, g)
+        add(mus, thump(0.18, 50), tt + 0.16, g * 0.7)
+        tt += 60 / bpm
+    # clock ticks, steady 1 per second, independent of everything else
+    tt = 2.0
+    while tt < 8.4:
+        add(mus, tick(), tt, 0.35)
+        tt += 0.5
+    # noise riser into the big hit, then cut and eerie tail
+    T_HIT = 8.45
+    add(mus, riser(2.6), T_HIT - 2.6, 0.45)
+    cut = np.ones(n)
+    i = int(T_HIT * SR)
+    cut[i:] = 0.12  # bed collapses after the hit
+    mus *= cut
+    add(mus, boom(), T_HIT, 1.6)
+    add(mus, hat(True), T_HIT, 0.5)
+    # reverb-ish tail
+    rev = np.zeros_like(mus)
+    for d, g in ((0.043, 0.4), (0.067, 0.33), (0.101, 0.27), (0.149, 0.2), (0.211, 0.14)):
+        k = int(d * SR)
+        rev[k:] += mus[:-k] * g
+    rev = lp(rev, 4000)
+    off = int(0.015 * SR)
+    L = mus + rev * 0.7
+    R = np.concatenate([np.zeros(off), mus[:-off]]) * 0.2 + mus * 0.8 + rev * 0.75
+    st = np.stack([L, R], 1)
+    fade = (np.clip(t / 0.05, 0, 1) * np.clip((DUR - t) / 0.5, 0, 1))[:, None]
+    st = np.tanh(st * 1.2) * fade
+    st /= np.max(np.abs(st)) + 1e-9
+    pcm = (st * 0.9 * 32767).astype("<i2")
+    import wave
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+
+
 def build(text, mp4, seed=0):
     frames, cues = render_frames(text)
     wav = mp4 + ".wav"
-    make_audio(cues, wav, seed)
+    make_suspense(cues, wav, seed)
     tmp = mp4 + ".tmp.mp4"
     p = subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
         "-i", wav,
-        "-filter_complex", "[0:v]scale=1080:1920:flags=lanczos,format=yuv420p[v];[1:a]loudnorm=I=-14:TP=-1.5[a]",
+        "-filter_complex", "[0:v]scale=1080:1920:flags=lanczos,format=yuv420p[v];[1:a]alimiter=limit=0.89:level=false,volume=2dB[a]",
         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
         "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", tmp,
     ], stdin=subprocess.PIPE)
