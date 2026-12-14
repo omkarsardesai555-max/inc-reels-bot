@@ -1,93 +1,119 @@
 [
  {
   "hour": 9,
-  "id": 1,
-  "text": "कधी पुलवामा सारख्या हल्ल्यात शहीद झालेल्या जवानांच्या नावाखाली मते नाही मागितली.",
-  "jpg": "media/series/20261215/09.jpg",
-  "mp4": "media/series/20261215/09.mp4"
+  "id": 9,
+  "text": "कधी नोकरी मागणाऱ्या तरुणांना \"पकोडे विकणं हाही रोजगार आहे\" असं ऐकवलं नव्हतं.",
+  "jpg": "media/series/20261215/17.jpg",
+  "mp4": "media/series/20261215/09.mp4",
+  "jpg_cover": "media/series/20261215/17.jpg",
+  "music": "series_kit/music/news_01.mp3"
  },
  {
   "hour": 10,
   "id": 2,
   "text": "कधी रात्री 8 वाजता नोटबंदी जाहीर करून सामान्य माणसाला स्वतःच्याच पैशासाठी बँकेच्या रांगेत उभं केलं नव्हतं.",
   "jpg": "media/series/20261215/10.jpg",
-  "mp4": "media/series/20261215/10.mp4"
+  "mp4": "media/series/20261215/10.mp4",
+  "jpg_cover": "media/series/20261215/10.jpg",
+  "music": "series_kit/music/news_02.mp3"
  },
  {
   "hour": 11,
   "id": 8,
   "text": "कधी दरवर्षी 1 कोटी नोकऱ्यांचं वचन देऊन बेरोजगारी 45 वर्षांच्या उच्चांकावर नेली नव्हती.",
   "jpg": "media/series/20261215/11.jpg",
-  "mp4": "media/series/20261215/11.mp4"
+  "mp4": "media/series/20261215/11.mp4",
+  "jpg_cover": "media/series/20261215/11.jpg",
+  "music": "series_kit/music/news_03.mp3"
  },
  {
   "hour": 12,
   "id": 4,
   "text": "कधी वृद्ध नागरिकांची रेल्वे प्रवासातील सवलत बंद करून त्यांच्या प्रवासालाही कात्री लावली नव्हती.",
   "jpg": "media/series/20261215/12.jpg",
-  "mp4": "media/series/20261215/12.mp4"
+  "mp4": "media/series/20261215/12.mp4",
+  "jpg_cover": "media/series/20261215/12.jpg",
+  "music": "series_kit/music/news_04.mp3"
  },
  {
   "hour": 13,
   "id": 15,
   "text": "कधी पेट्रोलवरचं केंद्रीय उत्पादन शुल्क ₹9.48 वरून ₹32.98 पर्यंत वाढवून जनतेचा खिसा कापला नव्हता.",
   "jpg": "media/series/20261215/13.jpg",
-  "mp4": "media/series/20261215/13.mp4"
+  "mp4": "media/series/20261215/13.mp4",
+  "jpg_cover": "media/series/20261215/13.jpg",
+  "music": "series_kit/music/news_05.mp3"
  },
  {
   "hour": 14,
   "id": 13,
   "text": "कधी मणिपूर जळत असताना 864 दिवस तिकडे पाऊलही ठेवलं नव्हतं.",
   "jpg": "media/series/20261215/14.jpg",
-  "mp4": "media/series/20261215/14.mp4"
+  "mp4": "media/series/20261215/14.mp4",
+  "jpg_cover": "media/series/20261215/14.jpg",
+  "music": "series_kit/music/news_01.mp3"
  },
  {
   "hour": 15,
   "id": 21,
   "text": "कधी तीन कृषी कायदे राज्यसभेत आवाजी मतदानाने रेटून शेतकऱ्यांना वर्षभर रस्त्यावर बसवलं नव्हतं.",
   "jpg": "media/series/20261215/15.jpg",
-  "mp4": "media/series/20261215/15.mp4"
+  "mp4": "media/series/20261215/15.mp4",
+  "jpg_cover": "media/series/20261215/15.jpg",
+  "music": "series_kit/music/news_02.mp3"
  },
  {
   "hour": 16,
   "id": 5,
   "text": "कधी देणगीदारांची नावं जनतेपासून लपवणारी निवडणूक रोखे योजना आणली नव्हती, जी सर्वोच्च न्यायालयाने असंवैधानिक ठरवली.",
   "jpg": "media/series/20261215/16.jpg",
-  "mp4": "media/series/20261215/16.mp4"
+  "mp4": "media/series/20261215/16.mp4",
+  "jpg_cover": "media/series/20261215/16.jpg",
+  "music": "series_kit/music/news_03.mp3"
  },
  {
   "hour": 17,
-  "id": 9,
-  "text": "कधी नोकरी मागणाऱ्या तरुणांना \"पकोडे विकणं हाही रोजगार आहे\" असं ऐकवलं नव्हतं.",
-  "jpg": "media/series/20261215/17.jpg",
-  "mp4": "media/series/20261215/17.mp4"
+  "id": 1,
+  "text": "कधी पुलवामा सारख्या हल्ल्यात शहीद झालेल्या जवानांच्या नावाखाली मते नाही मागितली.",
+  "jpg": "media/series/20261215/09.jpg",
+  "mp4": "media/series/20261215/17.mp4",
+  "jpg_cover": "media/series/20261215/09.jpg",
+  "music": "series_kit/music/news_04.mp3"
  },
  {
   "hour": 18,
   "id": 25,
   "text": "कधी महाराष्ट्रात येऊ घातलेला वेदांता फॉक्सकॉन प्रकल्प गुजरातला जाऊ दिला नव्हता.",
   "jpg": "media/series/20261215/18.jpg",
-  "mp4": "media/series/20261215/18.mp4"
+  "mp4": "media/series/20261215/18.mp4",
+  "jpg_cover": "media/series/20261215/18.jpg",
+  "music": "series_kit/music/news_05.mp3"
  },
  {
   "hour": 19,
   "id": 11,
   "text": "कधी अवघ्या 4 तासांच्या नोटिशीवर लॉकडाऊन लावून लाखो मजुरांना शेकडो किलोमीटर पायी चालायला भाग पाडलं नव्हतं.",
   "jpg": "media/series/20261215/19.jpg",
-  "mp4": "media/series/20261215/19.mp4"
+  "mp4": "media/series/20261215/19.mp4",
+  "jpg_cover": "media/series/20261215/19.jpg",
+  "music": "series_kit/music/news_01.mp3"
  },
  {
   "hour": 20,
   "id": 18,
   "text": "कधी निवडणूक आयुक्त निवडणाऱ्या समितीतून सरन्यायाधीशांनाच वगळलं नव्हतं.",
   "jpg": "media/series/20261215/20.jpg",
-  "mp4": "media/series/20261215/20.mp4"
+  "mp4": "media/series/20261215/20.mp4",
+  "jpg_cover": "media/series/20261215/20.jpg",
+  "music": "series_kit/music/news_02.mp3"
  },
  {
   "hour": 21,
   "id": 3,
   "text": "कधी देशासाठी चार वर्षे सेवा केलेल्या जवानाला \"पुढे काय?\" हा प्रश्न देणारी अग्निवीर योजना आणली नव्हती.",
   "jpg": "media/series/20261215/21.jpg",
-  "mp4": "media/series/20261215/21.mp4"
+  "mp4": "media/series/20261215/21.mp4",
+  "jpg_cover": "media/series/20261215/21.jpg",
+  "music": "series_kit/music/news_03.mp3"
  }
 ]
