@@ -1,6 +1,6 @@
 """Animated version of the series reel: heading slams in, body words pop in one by one,
 saffron underline sweep, synced punchy synthesized track.
-usage: python3 animate.py "point text" out.mp4 [seed]"""
+usage: python3 animate.py "point text" out.mp4 [seed | music.mp3]"""
 import sys, os, subprocess, math, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -358,10 +358,15 @@ def make_suspense(cues, path, seed=0):
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 
 
-def build(text, mp4, seed=0):
+def build(text, mp4, seed=0, music=None):
+    """music: path to an audio file to use as the bed; None = synthesized suspense bed."""
     frames, cues = render_frames(text)
     wav = mp4 + ".wav"
-    make_suspense(cues, wav, seed)
+    if music:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", music, "-t", str(DUR),
+                        "-af", f"afade=t=out:st={DUR - 0.6}:d=0.6", "-ar", str(SR), "-ac", "2", wav], check=True)
+    else:
+        make_suspense(cues, wav, seed)
     tmp = mp4 + ".tmp.mp4"
     p = subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error",
@@ -381,5 +386,9 @@ def build(text, mp4, seed=0):
 
 
 if __name__ == "__main__":
-    build(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 0)
+    arg = sys.argv[3] if len(sys.argv) > 3 else "0"
+    if arg.isdigit():
+        build(sys.argv[1], sys.argv[2], int(arg))
+    else:
+        build(sys.argv[1], sys.argv[2], music=arg)
     print("ok")
