@@ -219,7 +219,7 @@
   "id": 37,
   "text": "कधी भाजपमध्ये आलेल्या 25 पैकी 23 नेत्यांवरच्या चौकशा थंडावल्याचा आरोप ओढवून घेतला नव्हता.",
   "source": "Indian Express investigation Apr 2024: 23 of 25 opposition leaders facing probes got reprieve after joining BJP (Scroll, Business Standard)",
-  "used": null
+  "used": "20261219"
  },
  {
   "id": 38,
@@ -291,7 +291,7 @@
   "id": 49,
   "text": "कधी विरोधक आणि पत्रकारांच्या फोनवर पेगॅससने पाळत ठेवल्याचा आरोप ओढवून घेतला नव्हता.",
   "source": "Pegasus Project 2021 allegation; SC appointed technical committee; govt did not cooperate (SC Aug 2022)",
-  "used": null
+  "used": "20261219"
  },
  {
   "id": 50,
@@ -333,7 +333,7 @@
   "id": 56,
   "text": "कधी प्रमुख विरोधी नेत्याची खासदारकी शिक्षा झाल्याच्या दुसऱ्याच दिवशी रद्द केली नव्हती.",
   "source": "Rahul Gandhi convicted 23 Mar 2023, disqualified by LS secretariat 24 Mar; SC stayed conviction Aug 2023 (Al Jazeera, The Wire)",
-  "used": null
+  "used": "20261219"
  },
  {
   "id": 57,
@@ -357,6 +357,78 @@
   "id": 60,
   "text": "कधी आंतरराष्ट्रीय वित्तीय सेवा केंद्र प्राधिकरणाचं मुख्यालय मुंबईऐवजी गांधीनगरला नेलं नव्हतं.",
   "source": "IFSCA HQ notified at GIFT City Gandhinagar, May 2020; MVA parties objected (Deccan Herald, Business Standard)",
+  "used": "20261219"
+ },
+ {
+  "id": 61,
+  "text": "कधी परीक्षा घेतल्यानंतर दुसऱ्याच दिवशी संपूर्ण UGC-NET परीक्षा रद्द करण्याची नामुष्की ओढवली नव्हती.",
+  "source": "NTA/Education Ministry cancelled UGC-NET held 18 Jun 2024 on 19 Jun 2024 (integrity compromised) - India TV, Herald Goa, AIR",
+  "used": "20261219"
+ },
+ {
+  "id": 62,
+  "text": "कधी केंद्र सरकारची सुमारे 9.8 लाख पदं रिकामी ठेवून बेरोजगार तरुणांना वाट पाहायला लावली नव्हती.",
+  "source": "Govt reply in Parliament: ~9.79 lakh vacant posts in central ministries/departments (Business Standard Dec 2022, Rajya Sabha 2023-25)",
+  "used": "20261219"
+ },
+ {
+  "id": 63,
+  "text": "कधी लोकसभेची संपूर्ण पाच वर्षे उपाध्यक्षाविनाच काढली नव्हती.",
+  "source": "17th Lok Sabha (2019-24) first to complete term without a Deputy Speaker - The Wire, PRS, Deccan Herald",
+  "used": "20261219"
+ },
+ {
+  "id": 64,
+  "text": "कधी पंतप्रधानांनी दहा वर्षांत एकदाही खुल्या पत्रकार परिषदेत प्रश्नांना तोंड न देता देश चालवला नव्हता.",
+  "source": "No open solo press conference by PM Modi since 2014; Manmohan Singh held them - The Diplomat May 2024, The Wire, Business Standard",
+  "used": "20261219"
+ },
+ {
+  "id": 65,
+  "text": "कधी काश्मीरमध्ये तब्बल 18 महिने 4G इंटरनेट बंद ठेवलं नव्हतं.",
+  "source": "4G restored in J&K Feb 2021 after 18 months (Aug 2019 shutdown) - TechCrunch, Deccan Herald, Jurist",
+  "used": "20261219"
+ },
+ {
+  "id": 66,
+  "text": "कधी एका पूर्ण राज्याचा दर्जा काढून घेऊन त्याला केंद्रशासित प्रदेश बनवलं नव्हतं.",
+  "source": "J&K Reorganisation Act 2019: state ceased to exist, became 2 UTs on 31 Oct 2019 - Business Standard, Tribune",
+  "used": null
+ },
+ {
+  "id": 67,
+  "text": "कधी ₹6 लाख कोटींच्या सरकारी मालमत्ता खासगी कंपन्यांना भाडेपट्ट्याने देण्याची योजना आणली नव्हती.",
+  "source": "National Monetisation Pipeline, Rs 6 lakh crore, launched by FM 23 Aug 2021 - PIB, Business Today",
+  "used": "20261219"
+ },
+ {
+  "id": 68,
+  "text": "कधी राफेल करारात सरकारी HAL ला डावलून ऑफसेटचा फायदा खासगी कंपनीला मिळवून दिल्याचा आरोप ओढवून घेतला नव्हता.",
+  "source": "Rafale offset with Reliance Defence instead of HAL - Congress allegation 2018 (Business Standard, Scroll, Wikipedia Rafale deal controversy)",
+  "used": null
+ },
+ {
+  "id": 69,
+  "text": "कधी शेतकऱ्यांच्या विरोधाला न जुमानता कापसावरचं 11% आयात शुल्क हटवलं नव्हतं.",
+  "source": "Centre waived 11% cotton import duty Aug 2025, extended to Dec 2025; SKM and BKS objected - PIB, Business Today, Tribune",
+  "used": "20261219"
+ },
+ {
+  "id": 70,
+  "text": "कधी सोयाबीन उत्पादक शेतकऱ्याला हमीभावापेक्षा कमी दरात सोयाबीन विकायला भाग पाडलं नव्हतं.",
+  "source": "Soybean prices below MSP (Rs 4,892) in Maharashtra 2024, low procurement - Informist Nov 2024, CEDA Ashoka, Business Standard",
+  "used": "20261219"
+ },
+ {
+  "id": 71,
+  "text": "कधी कोल्हापूरसह अनेक जिल्ह्यांतील शेतकऱ्यांचा विरोध डावलून शक्तिपीठ महामार्ग रेटण्याचा प्रयत्न केला नव्हता.",
+  "source": "Maharashtra cleared Shaktipeeth expressway funds amid farmer resistance in Kolhapur (Free Press Journal 2025, The News Minute, Outlook)",
+  "used": "20261219"
+ },
+ {
+  "id": 72,
+  "text": "कधी मुंबईसह महापालिकांच्या निवडणुका तीन वर्षांहून अधिक काळ रखडवून प्रशासकराज चालवलं नव्हतं.",
+  "source": "BMC/local body polls not held since 2022; SC set Jan 31 2026 deadline and pulled up SEC (Scroll, Deccan Herald, FPJ)",
   "used": null
  }
 ]
