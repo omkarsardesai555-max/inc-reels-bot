@@ -1,6 +1,7 @@
 """Publish due posts of the "काँग्रेस ला लाख वाईट म्हणा पण..." series straight to Instagram (no Metricool).
 
-Runs from .github/workflows/series_publish.yml every 30 minutes. For today's date (IST) it reads
+Runs from .github/workflows/series_publish.yml (cron asks for every 10 min, but GitHub
+usually starts it only every 40-60 min, so each run posts everything that is due). For today's date (IST) it reads
 media/series/D/manifest.json and, for each entry, publishes:
   REEL  at HH:00 IST (caption = series line + point + hashtags, cover = HH.jpg)
   STORY at HH:30 IST (same mp4, no caption)
@@ -28,8 +29,9 @@ SHA = os.getenv("GITHUB_SHA", "main")
 TOKEN = os.getenv("IG_ACCESS_TOKEN", "").strip()
 IG_USER_ID = os.getenv("IG_USER_ID", "17841445433519037")
 API_VER = "v21.0"
-# A post more than this late (e.g. GitHub cron delayed for hours) is skipped instead of posted.
-MAX_LATE = timedelta(minutes=int(os.getenv("MAX_LATE_MIN", "50")))
+# A post more than this late is skipped instead of posted. GitHub's scheduler often runs this
+# job 40-60 min apart (sometimes more), so allow 2 hours before giving up on a slot.
+MAX_LATE = timedelta(minutes=int(os.getenv("MAX_LATE_MIN", "120")))
 SERIES = "काँग्रेस ला लाख वाईट म्हणा पण..."
 TAGS = "#काँग्रेसलालाखवाईटम्हणापण #INCKolhapur #Congress #BJP #Maharashtra"
 
@@ -114,17 +116,29 @@ def main():
         print("IG_ACCESS_TOKEN secret missing")
         return 1
     failed = 0
+    # Only the newest due slot of each kind is posted; older missed slots are skipped, so a
+    # catch-up run (token fixed, GitHub cron late) never dumps several reels at once.
+    newest = {}
+    for e in entries:
+        for kind, minute in (("REEL", 0), ("STORY", 30)):
+            due = now.replace(hour=e["hour"], minute=minute, second=0, microsecond=0)
+            if due <= now:
+                newest[kind] = e["hour"]
     for e in entries:
         for kind, minute in (("REEL", 0), ("STORY", 30)):
             key = f"{e['hour']:02d}:{minute:02d} {kind}"
             due = now.replace(hour=e["hour"], minute=minute, second=0, microsecond=0)
-            if key in state and state[key].get("status") in ("done", "skipped_late"):
+            if key in state and state[key].get("status") in ("done", "skipped_late", "skipped_superseded"):
                 continue
             if now < due:
                 continue
             if now - due > MAX_LATE:
                 state[key] = {"status": "skipped_late", "at": now.isoformat()}
                 print("skip (too late)", key)
+                continue
+            if e["hour"] != newest.get(kind):
+                state[key] = {"status": "skipped_superseded", "at": now.isoformat()}
+                print("skip (newer slot due)", key)
                 continue
             if dry:
                 print("would post", key, e["mp4"])

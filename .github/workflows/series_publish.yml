@@ -1,7 +1,7 @@
 name: publish series reels + stories (Instagram direct)
 on:
   schedule:
-    - cron: "*/10 3-16 * * *"   # every 10 min, 08:30 to 22:20 IST; posts whatever is due
+    - cron: "*/10 3-16 * * *"   # asks for every 10 min (08:30-22:29 IST); GitHub often runs it only every 40-60 min, so each run posts everything due in the last 2 h
   workflow_dispatch:
     inputs:
       dry_run:
