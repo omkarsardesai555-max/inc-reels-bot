@@ -429,7 +429,7 @@
   "id": 72,
   "text": "कधी मुंबईसह महापालिकांच्या निवडणुका तीन वर्षांहून अधिक काळ रखडवून प्रशासकराज चालवलं नव्हतं.",
   "source": "BMC/local body polls not held since 2022; SC set Jan 31 2026 deadline and pulled up SEC (Scroll, Deccan Herald, FPJ)",
-  "used": null
+  "used": "20261221"
  },
  {
   "id": 73,
@@ -483,7 +483,7 @@
   "id": 81,
   "text": "कधी 2022 पर्यंत धावणार म्हणून सांगितलेली बुलेट ट्रेन 2026 संपत आलं तरी रुळावर आणली नव्हती.",
   "source": "Mumbai-Ahmedabad HSR original 2022/23 target; first section now planned Aug 2027 (Malay Mail/AFP Jun 2026, Railway Gazette)",
-  "used": null
+  "used": "20261221"
  },
  {
   "id": 82,
@@ -507,7 +507,7 @@
   "id": 85,
   "text": "कधी गैरव्यवहाराचं कारण देत शेतकऱ्यांची 'एक रुपयात पीक विमा' योजना बंद केली नव्हती.",
   "source": "Mahayuti govt scrapped Re1 crop insurance scheme 2025 citing irregularities (Hindustan Times, GKToday)",
-  "used": null
+  "used": "20261221"
  },
  {
   "id": 86,
@@ -520,5 +520,71 @@
   "text": "कधी लाडकी बहीण योजनेत 14 हजारांहून अधिक पुरुषांच्या खात्यात पैसे जाऊ दिले नव्हते.",
   "source": "Govt data July 2025: 14,298 men got Ladki Bahin payouts; 26.3 lakh ineligible beneficiaries found (Scroll, Deccan Herald)",
   "used": "20261220"
+ },
+ {
+  "id": 88,
+  "text": "कधी काळा पैसा परत आला तर प्रत्येकाला ₹15 लाख मिळतील असं सांगून नंतर तो 'चुनावी जुमला' होता असं म्हटलं नव्हतं.",
+  "source": "Amit Shah called the Rs 15 lakh remark a 'chunavi jumla' (ABP interview, Feb 2015) - Deccan Herald; BoomLive fact-check",
+  "used": "20261221"
+ },
+ {
+  "id": 89,
+  "text": "कधी आरोग्य आणि जीवन विम्याच्या हप्त्यांवर आठ वर्षं 18% GST वसूल केला नव्हता.",
+  "source": "18% GST on individual health/life premiums from 2017 until exempted from 22 Sep 2025 - DFS (financialservices.gov.in), Business Today",
+  "used": "20261221"
+ },
+ {
+  "id": 90,
+  "text": "कधी आरक्षणाशिवाय वरिष्ठ सरकारी पदांची 'लॅटरल एंट्री' जाहिरात काढून विरोधानंतर ती मागे घ्यावी लागली नव्हती.",
+  "source": "UPSC lateral entry ad for 45 posts cancelled on Centre's request, 20 Aug 2024, after reservation row - Tribune, Business Standard",
+  "used": "20261221"
+ },
+ {
+  "id": 91,
+  "text": "कधी 'मित्र' म्हणवणाऱ्या अमेरिकी अध्यक्षांकडून भारतीय मालावर 50% आयात शुल्क लादून घेतलं नव्हतं.",
+  "source": "US 50% tariff on Indian goods in force from 27 Aug 2025 - PBS NewsHour, Euronews",
+  "used": "20261221"
+ },
+ {
+  "id": 92,
+  "text": "कधी हातकड्या-बेड्या घालून भारतीयांना परत पाठवणाऱ्या अमेरिकेपुढे मूग गिळून गप्प बसल्याचा आरोप ओढवून घेतला नव्हता.",
+  "source": "Feb 2025 US military deportation flights to Amritsar with deportees shackled; opposition protests - CBS News, Al Jazeera",
+  "used": "20261221"
+ },
+ {
+  "id": 93,
+  "text": "कधी 'आत्मनिर्भर भारत'चा नारा देत चीनसोबतची व्यापार तूट विक्रमी 99 अब्ज डॉलरवर नेली नव्हती.",
+  "source": "India's trade deficit with China record $99.2 bn in FY25 (commerce ministry data) - Business Today, Tribune",
+  "used": "20261221"
+ },
+ {
+  "id": 94,
+  "text": "कधी राज्यपालांकरवी विधानसभेने मंजूर केलेली विधेयकं अडवून ठेवली नव्हती, ज्याला सर्वोच्च न्यायालयाने बेकायदा ठरवलं.",
+  "source": "SC on 8 Apr 2025 held TN Governor's withholding of 10 bills illegal and erroneous - Scroll, LiveLaw, AIR",
+  "used": "20261221"
+ },
+ {
+  "id": 95,
+  "text": "कधी अवघ्या पाच महिन्यांत महाराष्ट्राच्या मतदार यादीत 39 लाख नावं संशयास्पदरीत्या वाढल्याचा आरोप ओढवून घेतला नव्हता.",
+  "source": "Rahul Gandhi alleged 39 lakh voters added between LS and VS polls 2024 in Maharashtra (Feb 2025); ECI disputes - Tribune, ThePrint",
+  "used": null
+ },
+ {
+  "id": 96,
+  "text": "कधी बीडच्या सरपंच हत्येत निकटवर्तीयाचं नाव आलेल्या मंत्र्याला अनेक महिने पाठीशी घातल्याचा आरोप ओढवून घेतला नव्हता.",
+  "source": "Santosh Deshmukh murdered Dec 2024; minister Dhananjay Munde resigned only on 4 Mar 2025 after aide Walmik Karad named mastermind - Business Standard, Tribune",
+  "used": "20261221"
+ },
+ {
+  "id": 97,
+  "text": "कधी पॉपकॉर्नवरसुद्धा तीन वेगवेगळ्या दराने GST लावला नव्हता.",
+  "source": "55th GST Council (Dec 2024) clarified 5%/12%/18% rates on popcorn by type - Business Today, Scroll",
+  "used": "20261221"
+ },
+ {
+  "id": 98,
+  "text": "कधी तलाठी भरती परीक्षेत पेपरफुटी आणि गैरप्रकारांचा आरोप ओढवून घेतला नव्हता.",
+  "source": "2023 Maharashtra Talathi recruitment exam: paper-leak and malpractice allegations, aspirants demanded SIT - Lokmat Times",
+  "used": "20261221"
  }
 ]
