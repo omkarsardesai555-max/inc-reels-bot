@@ -46,6 +46,8 @@ def raw_url(rel):
 
 
 def caption(entry):
+    if entry.get("caption"):  # scam / news reels carry their own full caption
+        return entry["caption"]
     extra = entry.get("hashtag", "")
     return f"{SERIES}\n{entry['text']}\n\n{TAGS}" + (f" {extra}" if extra else "")
 
@@ -104,7 +106,8 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1].isdigit():
         now = datetime.strptime(sys.argv[1], "%Y%m%d%H%M").replace(tzinfo=TZ)
     day = now.strftime("%Y%m%d")
-    folder = ROOT / "media" / "series" / day
+    # POST_DIR lets another workflow reuse this publisher (e.g. media/scam for the scam reels)
+    folder = ROOT / os.getenv("POST_DIR", "media/series") / day
     man = folder / "manifest.json"
     if not man.exists():
         print("no manifest for", day)
@@ -119,13 +122,16 @@ def main():
     # Only the newest due slot of each kind is posted; older missed slots are skipped, so a
     # catch-up run (token fixed, GitHub cron late) never dumps several reels at once.
     newest = {}
+    def kinds(e):  # an entry with "story": false is posted as a reel only
+        return (("REEL", 0), ("STORY", 30)) if e.get("story", True) else (("REEL", 0),)
+
     for e in entries:
-        for kind, minute in (("REEL", 0), ("STORY", 30)):
+        for kind, minute in kinds(e):
             due = now.replace(hour=e["hour"], minute=minute, second=0, microsecond=0)
             if due <= now:
                 newest[kind] = e["hour"]
     for e in entries:
-        for kind, minute in (("REEL", 0), ("STORY", 30)):
+        for kind, minute in kinds(e):
             key = f"{e['hour']:02d}:{minute:02d} {kind}"
             due = now.replace(hour=e["hour"], minute=minute, second=0, microsecond=0)
             if key in state and state[key].get("status") in ("done", "skipped_late", "skipped_superseded"):

@@ -1,0 +1,41 @@
+name: publish scam reels (Instagram direct)
+on:
+  schedule:
+    - cron: "*/10 2-15 * * *"   # 07:30-21:29 IST; posts media/scam/<today>/manifest.json reels at HH:00
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = only list what is due, post nothing"
+        default: "false"
+permissions:
+  contents: write
+concurrency:
+  group: scam-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests tzdata
+      - name: Post due items
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          POST_DIR: media/scam
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python series_kit/publish_series.py --dry-run
+          else
+            python series_kit/publish_series.py
+          fi
+      - name: Save published state
+        if: always()
+        run: |
+          git config user.name "reels-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add media/scam/*/published.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "scam reels: published state" && git pull --rebase && git push)
