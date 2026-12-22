@@ -122,7 +122,9 @@ def main():
     # Only the newest due slot of each kind is posted; older missed slots are skipped, so a
     # catch-up run (token fixed, GitHub cron late) never dumps several reels at once.
     newest = {}
-    def kinds(e):  # an entry with "story": false is posted as a reel only
+    def kinds(e):  # "story": false -> reel only; "only": "story" -> story only, at "story_minute" (default 0)
+        if e.get("only") == "story":
+            return (("STORY", int(e.get("story_minute", 0))),)
         return (("REEL", 0), ("STORY", 30)) if e.get("story", True) else (("REEL", 0),)
 
     for e in entries:
