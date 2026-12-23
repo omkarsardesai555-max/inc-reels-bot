@@ -1,42 +1,50 @@
 [
-  {
-    "hour": 8,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "महसूलमंत्र्यांचा जावई *खंडणी प्रकरणात अटकेत!*",
-    "source_url": "https://www.freepressjournal.in/mumbai/maharashtra-minister-chandrashekhar-bawankules-son-in-law-arrested-for-allegedly-issuing-threats-to-borrower",
-    "mp4": "media/stories/20261223/story_08.mp4"
-  },
-  {
-    "hour": 9,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "लाच *₹40,000,* घरात *₹6.69 कोटी!*",
-    "source_url": "https://dailypioneer.com/india/pune-acb-seizes-assets-worth-rs-669-crore-in-rs-40000-bribery-case",
-    "mp4": "media/stories/20261223/story_09.mp4"
-  },
-  {
-    "hour": 10,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "बिल *500 कामगारांचं,* कामावर *फक्त 200!*",
-    "source_url": "https://www.socialnews.xyz/2026/12/22/thackeray-camp-attacks-maharashtra-govt-over-tender-civic-scams",
-    "mp4": "media/stories/20261223/story_10.mp4"
-  },
-  {
-    "hour": 11,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "टेंडर मंजूर नाही, *पैसे आधीच 80%!*",
-    "source_url": "https://english.punjabkesari.com/india/thackeray-camp-attacks-maharashtra-government-over-alleged-tender-and-civic-scams",
-    "mp4": "media/stories/20261223/story_11.mp4"
-  },
-  {
-    "hour": 12,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "80 वर्षांच्या आजीवर *लाठीचार्ज!*",
-    "source_url": "https://www.thehawk.in/news/states-and-uts/maharashtra/aaditya-thackeray-slams-maha-govt-over-lathi-charge-on-koli-fisherwomen-at-csm-mandai",
-    "mp4": "media/stories/20261223/story_12.mp4"
-  }
+ {
+  "hour": 8,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "महसूलमंत्र्यांचा जावई *खंडणी प्रकरणात अटकेत!*",
+  "source_url": "https://www.freepressjournal.in/mumbai/maharashtra-minister-chandrashekhar-bawankules-son-in-law-arrested-for-allegedly-issuing-threats-to-borrower",
+  "mp4": "media/stories/20261223/story_08.mp4"
+ },
+ {
+  "hour": 9,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "लाच *₹40,000,* घरात *₹6.69 कोटी!*",
+  "source_url": "https://dailypioneer.com/india/pune-acb-seizes-assets-worth-rs-669-crore-in-rs-40000-bribery-case",
+  "mp4": "media/stories/20261223/story_09.mp4"
+ },
+ {
+  "hour": 10,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "बिल *500 कामगारांचं,* कामावर *फक्त 200!*",
+  "source_url": "https://www.socialnews.xyz/2026/12/22/thackeray-camp-attacks-maharashtra-govt-over-tender-civic-scams",
+  "mp4": "media/stories/20261223/story_10.mp4"
+ },
+ {
+  "hour": 11,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "टेंडर मंजूर नाही, *पैसे आधीच 80%!*",
+  "source_url": "https://english.punjabkesari.com/india/thackeray-camp-attacks-maharashtra-government-over-alleged-tender-and-civic-scams",
+  "mp4": "media/stories/20261223/story_11.mp4"
+ },
+ {
+  "hour": 12,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "80 वर्षांच्या आजीवर *लाठीचार्ज!*",
+  "source_url": "https://www.thehawk.in/news/states-and-uts/maharashtra/aaditya-thackeray-slams-maha-govt-over-lathi-charge-on-koli-fisherwomen-at-csm-mandai",
+  "mp4": "media/stories/20261223/story_12.mp4"
+ },
+ {
+  "hour": 13,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "दुष्काळात बीडच्या शेतकऱ्यांचे *₹100 कोटी* कापले!",
+  "source_url": "https://www.freepressjournal.in/pune/beed-farmers-to-lose-100-crore-aid-as-maharashtra-excludes-168-lakh-beneficiaries-from-namo-scheme",
+  "mp4": "media/stories/20261223/story_13.mp4"
+ }
 ]
