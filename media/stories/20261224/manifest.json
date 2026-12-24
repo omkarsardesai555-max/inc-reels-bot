@@ -1,98 +1,106 @@
 [
- {
-  "hour": 8,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "जादा FSI फक्त *₹5,000 कोटींच्या* बिल्डरांना!",
-  "source_url": "https://indianmasterminds.com/news/maharashtra-iconic-building-policy-mumbai-additional-fsi-260842/",
-  "mp4": "media/stories/20261224/story_08.mp4"
- },
- {
-  "hour": 9,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "बजेट *₹598 कोटी,* मागणी *₹2,110 कोटी!*",
-  "source_url": "https://businesstoday.in/latest/economy/story/cancel-vizhinjam-port-if-you-have-any-shame-fm-sitharaman-challenges-congress-over-adani-allegations-575168-2026-12-22",
-  "mp4": "media/stories/20261224/story_09.mp4"
- },
- {
-  "hour": 10,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "10 वर्षांत *151 पेपरफुटी!*",
-  "source_url": "https://www.etvbharat.com/en/bharat/live-blog--parliament-winter-session-2026-live-updates-december-23-lok-sabha-rajya-sabha-india-us-trade-deal-nct-bill-fcra-bill-corporate-laws-amendment-bill-narendra-modi-rahul-gandhi-kiren-rijiju-enn26122300507",
-  "mp4": "media/stories/20261224/story_10.mp4"
- },
- {
-  "hour": 11,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "बजेटमधले *₹1.78 लाख कोटी* खर्चच नाहीत!",
-  "source_url": "https://www.deccanherald.com/india/uttar-pradesh/cong-up-budget-4266009",
-  "mp4": "media/stories/20261224/story_11.mp4"
- },
- {
-  "hour": 12,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "मुंडे-कोकाटे गेले, *आबिटकर, बावनकुळे खुर्चीतच!*",
-  "source_url": "https://www.tarunbharat.com/abitkar-bawankule-allegations-cause-unrest-in-the-mahayuti/",
-  "mp4": "media/stories/20261224/story_12.mp4"
- },
- {
-  "hour": 13,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "*42 मजूर* गेले, भाजप म्हणते *'राजकीय पर्यटन'!*",
-  "source_url": "https://thefederal.com/category/states/east/west-bengal/chinakuri-mine-blast-rahul-gandhi-stopped-what-congress-says-267255",
-  "mp4": "media/stories/20261224/story_13.mp4"
- },
- {
-  "hour": 14,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "रेल्वे म्हणाली *'जमीन नाही',* PMO नंतर *18.2 हेक्टर!*",
-  "source_url": "https://thesouthfirst.com/beyond-south/pm-modis-office-intervened-to-secure-railway-land-for-adanis-dharavi-project-alleges-report/",
-  "mp4": "media/stories/20261224/story_14.mp4"
- },
- {
-  "hour": 15,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "मार्चपासून हप्ता नाही, *₹153 कोटी थकले!*",
-  "source_url": "https://www.esakal.com/paschim-maharashtra/namo-shetkari-mahasanman-nidhi-yojana-pending-installment-153-crore-383-lakh-farmers-sangli-maharashtra-march-2026-payment-update-bam92",
-  "mp4": "media/stories/20261224/story_15.mp4"
- },
- {
-  "hour": 16,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "राहुल गांधी गेले, *रस्ता 'शुद्ध' केला!*",
-  "source_url": "https://thechenabtimes.com/2026/12/24/rahul-gandhi-responds-to-purification-ritual-by-bjp-rss/",
-  "mp4": "media/stories/20261224/story_16.mp4"
- },
- {
-  "hour": 17,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "प्रश्नाला उत्तर नाही, *₹50 कोटींची नोटीस!*",
-  "source_url": "https://tv9marathi.com/maharashtra/chitra-wagh-legal-notice-to-ambadas-danve-50-crore-defemation-case-over-balaji-phalke-case-1835807.html",
-  "mp4": "media/stories/20261224/story_17.mp4"
- },
- {
-  "hour": 19,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "पोलिसांसमोर तोडफोड, गृहमंत्री *'संयमी!'*",
-  "source_url": "https://www.navarashtra.com/politics/devendra-fadnavis-warning-mns-ameet-satam-office-attack-mumbai-rk",
-  "mp4": "media/stories/20261224/story_19.mp4"
- },
- {
-  "hour": 19,
-  "only": "story",
-  "story_minute": 30,
-  "headline": "ओढाच नाही, तरी *₹50 लाखांचा साकव!*",
-  "source_url": "https://sarkarnama.esakal.com/maharashtra/kolhapur-sakav-tender-scam-rs-50-lakh-tender-raises-corruption-allegations-rm89-rg93",
-  "mp4": "media/stories/20261224/story_1930.mp4"
- }
+  {
+    "hour": 8,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "जादा FSI फक्त *₹5,000 कोटींच्या* बिल्डरांना!",
+    "source_url": "https://indianmasterminds.com/news/maharashtra-iconic-building-policy-mumbai-additional-fsi-260842/",
+    "mp4": "media/stories/20261224/story_08.mp4"
+  },
+  {
+    "hour": 9,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "बजेट *₹598 कोटी,* मागणी *₹2,110 कोटी!*",
+    "source_url": "https://businesstoday.in/latest/economy/story/cancel-vizhinjam-port-if-you-have-any-shame-fm-sitharaman-challenges-congress-over-adani-allegations-575168-2026-12-22",
+    "mp4": "media/stories/20261224/story_09.mp4"
+  },
+  {
+    "hour": 10,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "10 वर्षांत *151 पेपरफुटी!*",
+    "source_url": "https://www.etvbharat.com/en/bharat/live-blog--parliament-winter-session-2026-live-updates-december-23-lok-sabha-rajya-sabha-india-us-trade-deal-nct-bill-fcra-bill-corporate-laws-amendment-bill-narendra-modi-rahul-gandhi-kiren-rijiju-enn26122300507",
+    "mp4": "media/stories/20261224/story_10.mp4"
+  },
+  {
+    "hour": 11,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "बजेटमधले *₹1.78 लाख कोटी* खर्चच नाहीत!",
+    "source_url": "https://www.deccanherald.com/india/uttar-pradesh/cong-up-budget-4266009",
+    "mp4": "media/stories/20261224/story_11.mp4"
+  },
+  {
+    "hour": 12,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "मुंडे-कोकाटे गेले, *आबिटकर, बावनकुळे खुर्चीतच!*",
+    "source_url": "https://www.tarunbharat.com/abitkar-bawankule-allegations-cause-unrest-in-the-mahayuti/",
+    "mp4": "media/stories/20261224/story_12.mp4"
+  },
+  {
+    "hour": 13,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "*42 मजूर* गेले, भाजप म्हणते *'राजकीय पर्यटन'!*",
+    "source_url": "https://thefederal.com/category/states/east/west-bengal/chinakuri-mine-blast-rahul-gandhi-stopped-what-congress-says-267255",
+    "mp4": "media/stories/20261224/story_13.mp4"
+  },
+  {
+    "hour": 14,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "रेल्वे म्हणाली *'जमीन नाही',* PMO नंतर *18.2 हेक्टर!*",
+    "source_url": "https://thesouthfirst.com/beyond-south/pm-modis-office-intervened-to-secure-railway-land-for-adanis-dharavi-project-alleges-report/",
+    "mp4": "media/stories/20261224/story_14.mp4"
+  },
+  {
+    "hour": 15,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "मार्चपासून हप्ता नाही, *₹153 कोटी थकले!*",
+    "source_url": "https://www.esakal.com/paschim-maharashtra/namo-shetkari-mahasanman-nidhi-yojana-pending-installment-153-crore-383-lakh-farmers-sangli-maharashtra-march-2026-payment-update-bam92",
+    "mp4": "media/stories/20261224/story_15.mp4"
+  },
+  {
+    "hour": 16,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "राहुल गांधी गेले, *रस्ता 'शुद्ध' केला!*",
+    "source_url": "https://thechenabtimes.com/2026/12/24/rahul-gandhi-responds-to-purification-ritual-by-bjp-rss/",
+    "mp4": "media/stories/20261224/story_16.mp4"
+  },
+  {
+    "hour": 17,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "प्रश्नाला उत्तर नाही, *₹50 कोटींची नोटीस!*",
+    "source_url": "https://tv9marathi.com/maharashtra/chitra-wagh-legal-notice-to-ambadas-danve-50-crore-defemation-case-over-balaji-phalke-case-1835807.html",
+    "mp4": "media/stories/20261224/story_17.mp4"
+  },
+  {
+    "hour": 19,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "पोलिसांसमोर तोडफोड, गृहमंत्री *'संयमी!'*",
+    "source_url": "https://www.navarashtra.com/politics/devendra-fadnavis-warning-mns-ameet-satam-office-attack-mumbai-rk",
+    "mp4": "media/stories/20261224/story_19.mp4"
+  },
+  {
+    "hour": 19,
+    "only": "story",
+    "story_minute": 30,
+    "headline": "ओढाच नाही, तरी *₹50 लाखांचा साकव!*",
+    "source_url": "https://sarkarnama.esakal.com/maharashtra/kolhapur-sakav-tender-scam-rs-50-lakh-tender-raises-corruption-allegations-rm89-rg93",
+    "mp4": "media/stories/20261224/story_1930.mp4"
+  },
+  {
+    "hour": 20,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "सल्लागारांवर *₹302 कोटी,* हिशेब मागताच *प्रश्नच गायब!*",
+    "source_url": "https://www.nationalheraldindia.com/politics/from-gen-z-protests-to-govt-consultants-modi-government-blocks-questions-in-parliament",
+    "mp4": "media/stories/20261224/story_20.mp4"
+  }
 ]
