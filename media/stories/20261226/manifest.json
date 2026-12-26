@@ -1,90 +1,98 @@
 [
-  {
-    "hour": 8,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "कांदा *₹15 किलो,* सरकार *गप्प!*",
-    "source_url": "https://www.freepressjournal.in/pune/nashik-onion-prices-slide-further-lasalgaon-average-rate-drops-to-1551",
-    "mp4": "media/stories/20261226/story_08.mp4"
-  },
-  {
-    "hour": 9,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "खड्ड्याने चिमुकला गेला, *मदत 4 महिने रखडली!*",
-    "source_url": "https://www.uniindia.com/west-india/accident-maha-compensation/289733",
-    "mp4": "media/stories/20261226/story_09.mp4"
-  },
-  {
-    "hour": 10,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "2022 पर्यंत उत्पन्न दुप्पट, *आज कांदा ₹15!*",
-    "source_url": "https://narendramodi.in/pm-modi-addresses-a-farmers-rally-in-bareilly-uttar-pradesh",
-    "mp4": "media/stories/20261226/story_10.mp4"
-  },
-  {
-    "hour": 11,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "मोफत धान्याची घोषणा, *रेशन दुकानात ठणठणाट!*",
-    "source_url": "https://www.esakal.com/uttar-maharashtra/nashik/free-grain-for-farmers-drought-maharashtra",
-    "mp4": "media/stories/20261226/story_11.mp4"
-  },
-  {
-    "hour": 12,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "डिसेंबरमध्येच *10 लाख लोक* टँकरवर!",
-    "source_url": "https://www.freepressjournal.in/pune/pune-records-14-rainfall-surplus-in-2026-but-128-lakh-people-face-water-scarcity",
-    "mp4": "media/stories/20261226/story_12.mp4"
-  },
-  {
-    "hour": 13,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "10 किलोचा सिलेंडर *14 किलोपेक्षा महाग!*",
-    "source_url": "https://www.business-standard.com/economy/news/new-lpg-connections-resume-10-kg-cylinders-they-cost-more-126122200565_1.html",
-    "mp4": "media/stories/20261226/story_13.mp4"
-  },
-  {
-    "hour": 14,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "316 तालुके दुष्काळात, कर्ज पुनर्रचना *फक्त 54!*",
-    "source_url": "https://www.chinimandi.com/banks-told-to-restructure-crop-loans-extend-fresh-credit-in-316-drought-hit-maharashtra-talukas-sitharaman-in-lok-sabha/",
-    "mp4": "media/stories/20261226/story_14.mp4"
-  },
-  {
-    "hour": 15,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "उज्ज्वलाचे *12 सिलेंडर,* आता *फक्त 4!*",
-    "source_url": "https://newsable.asianetnews.com/india/congress-chief-mallikarjun-kharge-attacks-centre-on-lpg-inflation-articleshow-sqogpkg",
-    "mp4": "media/stories/20261226/story_15.mp4"
-  },
-  {
-    "hour": 16,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "₹140 कोटींचे बॉन्ड, महिन्यात *₹14,400 कोटींचं कंत्राट!*",
-    "source_url": "https://www.dnaindia.com/business/report-this-company-got-rs-14400-crore-mumbai-project-month-after-buying-electoral-bonds-worth-rs-140-crore-3082247",
-    "mp4": "media/stories/20261226/story_16.mp4"
-  },
-  {
-    "hour": 17,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "मंत्रीच म्हणतात, *'आम्ही पण गुंड होतो!'*",
-    "source_url": "https://www.tv9marathi.com/maharashtra/gulabrao-patil-warning-sanjay-raut-amid-bjp-mns-clash-1836596.html",
-    "mp4": "media/stories/20261226/story_17.mp4"
-  },
-  {
-    "hour": 18,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "जलपूजन होऊन *10 वर्षं,* शिवस्मारक *कुठे?*",
-    "source_url": "https://www.saamana.com/shiv-smarak-mumbai-in-the-arabian-sea-remains-incomplete-even-after-ten-years-article-written-by-rajesh-churi/",
-    "mp4": "media/stories/20261226/story_18.mp4"
-  }
+ {
+  "hour": 8,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "कांदा *₹15 किलो,* सरकार *गप्प!*",
+  "source_url": "https://www.freepressjournal.in/pune/nashik-onion-prices-slide-further-lasalgaon-average-rate-drops-to-1551",
+  "mp4": "media/stories/20261226/story_08.mp4"
+ },
+ {
+  "hour": 9,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "खड्ड्याने चिमुकला गेला, *मदत 4 महिने रखडली!*",
+  "source_url": "https://www.uniindia.com/west-india/accident-maha-compensation/289733",
+  "mp4": "media/stories/20261226/story_09.mp4"
+ },
+ {
+  "hour": 10,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "2022 पर्यंत उत्पन्न दुप्पट, *आज कांदा ₹15!*",
+  "source_url": "https://narendramodi.in/pm-modi-addresses-a-farmers-rally-in-bareilly-uttar-pradesh",
+  "mp4": "media/stories/20261226/story_10.mp4"
+ },
+ {
+  "hour": 11,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "मोफत धान्याची घोषणा, *रेशन दुकानात ठणठणाट!*",
+  "source_url": "https://www.esakal.com/uttar-maharashtra/nashik/free-grain-for-farmers-drought-maharashtra",
+  "mp4": "media/stories/20261226/story_11.mp4"
+ },
+ {
+  "hour": 12,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "डिसेंबरमध्येच *10 लाख लोक* टँकरवर!",
+  "source_url": "https://www.freepressjournal.in/pune/pune-records-14-rainfall-surplus-in-2026-but-128-lakh-people-face-water-scarcity",
+  "mp4": "media/stories/20261226/story_12.mp4"
+ },
+ {
+  "hour": 13,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "10 किलोचा सिलेंडर *14 किलोपेक्षा महाग!*",
+  "source_url": "https://www.business-standard.com/economy/news/new-lpg-connections-resume-10-kg-cylinders-they-cost-more-126122200565_1.html",
+  "mp4": "media/stories/20261226/story_13.mp4"
+ },
+ {
+  "hour": 14,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "316 तालुके दुष्काळात, कर्ज पुनर्रचना *फक्त 54!*",
+  "source_url": "https://www.chinimandi.com/banks-told-to-restructure-crop-loans-extend-fresh-credit-in-316-drought-hit-maharashtra-talukas-sitharaman-in-lok-sabha/",
+  "mp4": "media/stories/20261226/story_14.mp4"
+ },
+ {
+  "hour": 15,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "उज्ज्वलाचे *12 सिलेंडर,* आता *फक्त 4!*",
+  "source_url": "https://newsable.asianetnews.com/india/congress-chief-mallikarjun-kharge-attacks-centre-on-lpg-inflation-articleshow-sqogpkg",
+  "mp4": "media/stories/20261226/story_15.mp4"
+ },
+ {
+  "hour": 16,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "₹140 कोटींचे बॉन्ड, महिन्यात *₹14,400 कोटींचं कंत्राट!*",
+  "source_url": "https://www.dnaindia.com/business/report-this-company-got-rs-14400-crore-mumbai-project-month-after-buying-electoral-bonds-worth-rs-140-crore-3082247",
+  "mp4": "media/stories/20261226/story_16.mp4"
+ },
+ {
+  "hour": 17,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "मंत्रीच म्हणतात, *'आम्ही पण गुंड होतो!'*",
+  "source_url": "https://www.tv9marathi.com/maharashtra/gulabrao-patil-warning-sanjay-raut-amid-bjp-mns-clash-1836596.html",
+  "mp4": "media/stories/20261226/story_17.mp4"
+ },
+ {
+  "hour": 18,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "जलपूजन होऊन *10 वर्षं,* शिवस्मारक *कुठे?*",
+  "source_url": "https://www.saamana.com/shiv-smarak-mumbai-in-the-arabian-sea-remains-incomplete-even-after-ten-years-article-written-by-rajesh-churi/",
+  "mp4": "media/stories/20261226/story_18.mp4"
+ },
+ {
+  "hour": 19,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "316 तालुके दुष्काळात, सरकारचं लक्ष *सी-प्लेनवर!*",
+  "source_url": "https://indianmasterminds.com/news/maharashtra-seaplane-policy-six-reservoirs-two-coastal-locations-261703/",
+  "mp4": "media/stories/20261226/story_19.mp4"
+ }
 ]
