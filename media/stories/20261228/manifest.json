@@ -1,106 +1,114 @@
 [
-  {
-    "hour": 8,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "भाजप राज्यांची *8 पैकी 8* टेंडर *अदानीला!*",
-    "source_url": "https://www.orissapost.com/adani-secures-all-coal-power-contracts-awarded-by-bjp-ruled-states-since-2024-report/",
-    "mp4": "media/stories/20261228/story_08.mp4"
-  },
-  {
-    "hour": 9,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "नाव पंतप्रधानांचं, पण *फंड 'सरकारी नाही'!*",
-    "source_url": "https://www.outlookindia.com/national/pm-cares-fund-not-a-government-fund-cannot-share-third-party-info-pmo-tells-delhi-high-court-news-258436",
-    "mp4": "media/stories/20261228/story_09.mp4"
-  },
-  {
-    "hour": 10,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "लक्ष्य *25,000 किमी,* बांधले *1.23 किमी!*",
-    "source_url": "https://www.thehansindia.com/news/cities/new-delhi/ahead-of-parliament-debate-govt-records-reveal-gaps-in-tribal-welfare-forest-rights-1156658",
-    "mp4": "media/stories/20261228/story_10.mp4"
-  },
-  {
-    "hour": 11,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "कचऱ्याचं कंत्राट *₹750 कोटींवरून ₹3,500 कोटी!*",
-    "source_url": "https://navbharatlive.com/maharashtra/pune/pcmc-3500-crore-waste-tender-row-baba-kamble-protest-sunetra-pawar-rgs12",
-    "mp4": "media/stories/20261228/story_11.mp4"
-  },
-  {
-    "hour": 12,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "316 तालुके दुष्काळात, मोदी म्हणतात *'उत्कृष्ट कामगिरी!'*",
-    "source_url": "https://www.deccanherald.com/india/india-records-8-economic-growth-highest-agricultural-output-in-2026-pm-modi-in-mann-ki-baat-4268986",
-    "mp4": "media/stories/20261228/story_12.mp4"
-  },
-  {
-    "hour": 13,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "मतचोरी पकडली, आता *जागांची चोरी?*",
-    "source_url": "https://www.patrika.com/national-news/congress-foundation-day-kharge-delimitation-bjp-attack-21345258",
-    "mp4": "media/stories/20261228/story_13.mp4"
-  },
-  {
-    "hour": 14,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "2022 पर्यंत सर्वांना घर, *आता 2029!*",
-    "source_url": "https://www.tribuneindia.com/news/india/rural-poor-housing-scheme-target-unmet/amp",
-    "mp4": "media/stories/20261228/story_14.mp4"
-  },
-  {
-    "hour": 15,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "50 शेतकरी मागतात *इच्छामरणाची परवानगी!*",
-    "source_url": "https://www.chinimandi.com/over-50-farmers-in-maharashtras-hingoli-seek-euthanasia-permission-over-drought-and-mounting-debt/",
-    "mp4": "media/stories/20261228/story_15.mp4"
-  },
-  {
-    "hour": 16,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "महापौर निधी ₹206 कोटी, *विरोधकांना फक्त ₹6 कोटी!*",
-    "source_url": "https://www.theweek.in/news/india/2026/12/09/mahayuti-bloc-receives-majority-of-bmc-funds.html",
-    "mp4": "media/stories/20261228/story_16.mp4"
-  },
-  {
-    "hour": 17,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "शपथ संविधानाची, भाषा *'जीभ कापा, गाडून टाका!'*",
-    "source_url": "https://www.freepressjournal.in/pune/bury-him-next-to-aurangzebs-tomb-nitesh-ranes-sharp-attack-on-sanjay-raut-watch",
-    "mp4": "media/stories/20261228/story_17.mp4"
-  },
-  {
-    "hour": 18,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "हेक्टरी खर्च *₹80,000,* मदत *₹10,900!*",
-    "source_url": "https://www.epw.in/journal/2026/46-47/web-exclusives/costing-relief-states-response-maharashtra-drought.html",
-    "mp4": "media/stories/20261228/story_18.mp4"
-  },
-  {
-    "hour": 19,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "75% महाराष्ट्र दुष्काळात, मंत्री *मुंबईतच!*",
-    "source_url": "https://www.uniindia.com/west-india/politics-maha-bjp-28by7/291675",
-    "mp4": "media/stories/20261228/story_19.mp4"
-  },
-  {
-    "hour": 20,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "आदिवासींची जमीन *₹1 ला,* नफा *150 पट!*",
-    "source_url": "https://m.thewire.in/article/politics/why-are-you-saving-adani-rahul-gandhi-says-in-lok-sabha-accusing-bjp-of-handing-over-tribal-land",
-    "mp4": "media/stories/20261228/story_20.mp4"
-  }
+ {
+  "hour": 8,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "भाजप राज्यांची *8 पैकी 8* टेंडर *अदानीला!*",
+  "source_url": "https://www.orissapost.com/adani-secures-all-coal-power-contracts-awarded-by-bjp-ruled-states-since-2024-report/",
+  "mp4": "media/stories/20261228/story_08.mp4"
+ },
+ {
+  "hour": 9,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "नाव पंतप्रधानांचं, पण *फंड 'सरकारी नाही'!*",
+  "source_url": "https://www.outlookindia.com/national/pm-cares-fund-not-a-government-fund-cannot-share-third-party-info-pmo-tells-delhi-high-court-news-258436",
+  "mp4": "media/stories/20261228/story_09.mp4"
+ },
+ {
+  "hour": 10,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "लक्ष्य *25,000 किमी,* बांधले *1.23 किमी!*",
+  "source_url": "https://www.thehansindia.com/news/cities/new-delhi/ahead-of-parliament-debate-govt-records-reveal-gaps-in-tribal-welfare-forest-rights-1156658",
+  "mp4": "media/stories/20261228/story_10.mp4"
+ },
+ {
+  "hour": 11,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "कचऱ्याचं कंत्राट *₹750 कोटींवरून ₹3,500 कोटी!*",
+  "source_url": "https://navbharatlive.com/maharashtra/pune/pcmc-3500-crore-waste-tender-row-baba-kamble-protest-sunetra-pawar-rgs12",
+  "mp4": "media/stories/20261228/story_11.mp4"
+ },
+ {
+  "hour": 12,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "316 तालुके दुष्काळात, मोदी म्हणतात *'उत्कृष्ट कामगिरी!'*",
+  "source_url": "https://www.deccanherald.com/india/india-records-8-economic-growth-highest-agricultural-output-in-2026-pm-modi-in-mann-ki-baat-4268986",
+  "mp4": "media/stories/20261228/story_12.mp4"
+ },
+ {
+  "hour": 13,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "मतचोरी पकडली, आता *जागांची चोरी?*",
+  "source_url": "https://www.patrika.com/national-news/congress-foundation-day-kharge-delimitation-bjp-attack-21345258",
+  "mp4": "media/stories/20261228/story_13.mp4"
+ },
+ {
+  "hour": 14,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "2022 पर्यंत सर्वांना घर, *आता 2029!*",
+  "source_url": "https://www.tribuneindia.com/news/india/rural-poor-housing-scheme-target-unmet/amp",
+  "mp4": "media/stories/20261228/story_14.mp4"
+ },
+ {
+  "hour": 15,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "50 शेतकरी मागतात *इच्छामरणाची परवानगी!*",
+  "source_url": "https://www.chinimandi.com/over-50-farmers-in-maharashtras-hingoli-seek-euthanasia-permission-over-drought-and-mounting-debt/",
+  "mp4": "media/stories/20261228/story_15.mp4"
+ },
+ {
+  "hour": 16,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "महापौर निधी ₹206 कोटी, *विरोधकांना फक्त ₹6 कोटी!*",
+  "source_url": "https://www.theweek.in/news/india/2026/12/09/mahayuti-bloc-receives-majority-of-bmc-funds.html",
+  "mp4": "media/stories/20261228/story_16.mp4"
+ },
+ {
+  "hour": 17,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "शपथ संविधानाची, भाषा *'जीभ कापा, गाडून टाका!'*",
+  "source_url": "https://www.freepressjournal.in/pune/bury-him-next-to-aurangzebs-tomb-nitesh-ranes-sharp-attack-on-sanjay-raut-watch",
+  "mp4": "media/stories/20261228/story_17.mp4"
+ },
+ {
+  "hour": 18,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "हेक्टरी खर्च *₹80,000,* मदत *₹10,900!*",
+  "source_url": "https://www.epw.in/journal/2026/46-47/web-exclusives/costing-relief-states-response-maharashtra-drought.html",
+  "mp4": "media/stories/20261228/story_18.mp4"
+ },
+ {
+  "hour": 19,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "75% महाराष्ट्र दुष्काळात, मंत्री *मुंबईतच!*",
+  "source_url": "https://www.uniindia.com/west-india/politics-maha-bjp-28by7/291675",
+  "mp4": "media/stories/20261228/story_19.mp4"
+ },
+ {
+  "hour": 20,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "आदिवासींची जमीन *₹1 ला,* नफा *150 पट!*",
+  "source_url": "https://m.thewire.in/article/politics/why-are-you-saving-adani-rahul-gandhi-says-in-lok-sabha-accusing-bjp-of-handing-over-tribal-land",
+  "mp4": "media/stories/20261228/story_20.mp4"
+ },
+ {
+  "hour": 21,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "हक्क मागितले तर म्हणे *'दिमागी नक्षल!'*",
+  "source_url": "https://thekashmirimages.com/2026/12/28/opposition-raises-tribal-rights-land-acquisition-and-reservation-issues-in-lok-sabha/",
+  "mp4": "media/stories/20261228/story_21.mp4"
+ }
 ]
