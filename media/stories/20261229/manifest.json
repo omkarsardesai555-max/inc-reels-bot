@@ -1,66 +1,74 @@
 [
-  {
-    "hour": 8,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "अधिवेशन संपलं, *शक्तिपीठ पुन्हा बांधावर!*",
-    "source_url": "https://www.esakal.com/paschim-maharashtra/kolhapur/shaktipeeth-expressway-land-acquisition-maharashtra-road-development-corporation-collectors-and-tehsildars-have-been-assigned-responsibilities-srs92",
-    "mp4": "media/stories/20261229/story_08.mp4"
-  },
-  {
-    "hour": 9,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "मासे मेल्यावर *पालकमंत्र्यांना जाग!*",
-    "source_url": "https://www.esakal.com/paschim-maharashtra/kolhapur/panchganga-river-pollution-prakash-abitkar-orders-strict-action-against-government-stp-plants-and-municipal-projects-bam92",
-    "mp4": "media/stories/20261229/story_09.mp4"
-  },
-  {
-    "hour": 10,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "जमीन घेणार सरकार, *निवाडाही सरकारचाच!*",
-    "source_url": "https://thefederal.com/category/news/relief-for-motorists-tougher-appeal-rules-highlights-of-new-transport-bills-267754",
-    "mp4": "media/stories/20261229/story_10.mp4"
-  },
-  {
-    "hour": 11,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "आधी *15 लाख,* मग म्हणाले *'जुमला!'*",
-    "source_url": "https://www.boomlive.in/did-modi-promise-to-deposit-rs-15-lakh-in-every-account-a-factcheck",
-    "mp4": "media/stories/20261229/story_11.mp4"
-  },
-  {
-    "hour": 12,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "आदिवासींचा कायदा 20 वर्षांचा, *ग्रामसभेची संमतीच गायब!*",
-    "source_url": "https://www.deccanherald.com/india/congress-marks-20-years-of-forest-rights-act-hits-out-at-modi-govt-over-diluting-safeguards-4270882",
-    "mp4": "media/stories/20261229/story_12.mp4"
-  },
-  {
-    "hour": 13,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "शेतकरी दुष्काळात, आमदारांसाठी *₹6.77 लाखांचा शेफ!*",
-    "source_url": "https://khanlist.com/story/maharashtra-government-approves-hiring-of-head-chef-for-2484193c",
-    "mp4": "media/stories/20261229/story_13.mp4"
-  },
-  {
-    "hour": 14,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "विदेशी साखरेला *पायघड्या,* ऊस उत्पादकाला *ठेंगा!*",
-    "source_url": "https://www.taxscan.in/excise-customs/centre-extends-customs-duty-exemption-on-raw-sugar-imports-till-march-2027-mandates-domestic-sale-by-sept",
-    "mp4": "media/stories/20261229/story_14.mp4"
-  },
-  {
-    "hour": 15,
-    "only": "story",
-    "story_minute": 0,
-    "headline": "अदानीचं नाव घेतलं, *लगेच कानउघाडणी!*",
-    "source_url": "https://www.siasat.com/making-allegations-not-appropriate-om-birla-pulls-up-rahul-in-ls-3610075/",
-    "mp4": "media/stories/20261229/story_15.mp4"
-  }
+ {
+  "hour": 8,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "अधिवेशन संपलं, *शक्तिपीठ पुन्हा बांधावर!*",
+  "source_url": "https://www.esakal.com/paschim-maharashtra/kolhapur/shaktipeeth-expressway-land-acquisition-maharashtra-road-development-corporation-collectors-and-tehsildars-have-been-assigned-responsibilities-srs92",
+  "mp4": "media/stories/20261229/story_08.mp4"
+ },
+ {
+  "hour": 9,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "मासे मेल्यावर *पालकमंत्र्यांना जाग!*",
+  "source_url": "https://www.esakal.com/paschim-maharashtra/kolhapur/panchganga-river-pollution-prakash-abitkar-orders-strict-action-against-government-stp-plants-and-municipal-projects-bam92",
+  "mp4": "media/stories/20261229/story_09.mp4"
+ },
+ {
+  "hour": 10,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "जमीन घेणार सरकार, *निवाडाही सरकारचाच!*",
+  "source_url": "https://thefederal.com/category/news/relief-for-motorists-tougher-appeal-rules-highlights-of-new-transport-bills-267754",
+  "mp4": "media/stories/20261229/story_10.mp4"
+ },
+ {
+  "hour": 11,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "आधी *15 लाख,* मग म्हणाले *'जुमला!'*",
+  "source_url": "https://www.boomlive.in/did-modi-promise-to-deposit-rs-15-lakh-in-every-account-a-factcheck",
+  "mp4": "media/stories/20261229/story_11.mp4"
+ },
+ {
+  "hour": 12,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "आदिवासींचा कायदा 20 वर्षांचा, *ग्रामसभेची संमतीच गायब!*",
+  "source_url": "https://www.deccanherald.com/india/congress-marks-20-years-of-forest-rights-act-hits-out-at-modi-govt-over-diluting-safeguards-4270882",
+  "mp4": "media/stories/20261229/story_12.mp4"
+ },
+ {
+  "hour": 13,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "शेतकरी दुष्काळात, आमदारांसाठी *₹6.77 लाखांचा शेफ!*",
+  "source_url": "https://khanlist.com/story/maharashtra-government-approves-hiring-of-head-chef-for-2484193c",
+  "mp4": "media/stories/20261229/story_13.mp4"
+ },
+ {
+  "hour": 14,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "विदेशी साखरेला *पायघड्या,* ऊस उत्पादकाला *ठेंगा!*",
+  "source_url": "https://www.taxscan.in/excise-customs/centre-extends-customs-duty-exemption-on-raw-sugar-imports-till-march-2027-mandates-domestic-sale-by-sept",
+  "mp4": "media/stories/20261229/story_14.mp4"
+ },
+ {
+  "hour": 15,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "अदानीचं नाव घेतलं, *लगेच कानउघाडणी!*",
+  "source_url": "https://www.siasat.com/making-allegations-not-appropriate-om-birla-pulls-up-rahul-in-ls-3610075/",
+  "mp4": "media/stories/20261229/story_15.mp4"
+ },
+ {
+  "hour": 16,
+  "only": "story",
+  "story_minute": 0,
+  "headline": "7 महिन्यांत *50 खून,* पोलीस म्हणतात *गुन्हे घटले!*",
+  "source_url": "https://thehawk.in/news/states-and-uts/maharashtra/supriya-sule-sounds-alarm-over-rising-crime-in-pune-urges-cm-fadnavis-for-police-review",
+  "mp4": "media/stories/20261229/story_16.mp4"
+ }
 ]
