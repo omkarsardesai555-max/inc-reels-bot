@@ -1,66 +1,74 @@
 [
- {
-  "hour": 8,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "दिवाळीचं वचन, *नववर्ष आलं तरी पैसा नाही!*",
-  "source_url": "https://www.tv9marathi.com/maharashtra/maharashtra-news-live-updates-in-marathi-aajchya-thalak-batamya-29-december-2026-maharashtra-cold-weather-mumbai-temperature-us-cuba-airstrike-donald-trump-1838879.html",
-  "mp4": "media/stories/20261230/story_08.mp4"
- },
- {
-  "hour": 9,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "जनता दुष्काळात, महायुती *आपसात भांडणात!*",
-  "source_url": "https://www.tv9marathi.com/maharashtra/kalyan-dombivli-mahayuti-clash-bjp-warn-eknath-shinde-shrikant-shinde-shivsena-vs-bjp-1838949.html",
-  "mp4": "media/stories/20261230/story_09.mp4"
- },
- {
-  "hour": 10,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "2024 ची पाणीटंचाई, *पैसे 2026 संपताना!*",
-  "source_url": "https://prahaar.in/2026/12/29/maharashtra-drought-relief-9-talukas-318-crore",
-  "mp4": "media/stories/20261230/story_10.mp4"
- },
- {
-  "hour": 11,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "शेतकऱ्याला *₹5,000,* कुंभाला *₹36,000 कोटी!*",
-  "source_url": "https://www.navarashtra.com/politics/jalgaon-news-harshwardhan-sapkal-congress-drought-conference-faizpur-vg",
-  "mp4": "media/stories/20261230/story_11.mp4"
- },
- {
-  "hour": 12,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "सरकारी पुस्तकातच *संभाजी महाराजांची बदनामी?*",
-  "source_url": "https://www.tv9marathi.com/politics/sambhaji-maharaj-defamation-raut-slams-maharashtra-govt-over-controversial-book-reprint-1839888.html",
-  "mp4": "media/stories/20261230/story_12.mp4"
- },
- {
-  "hour": 13,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "बाईक टॅक्सीवर निर्णय, *लाडक्या बहिणींवर मौन!*",
-  "source_url": "https://www.dainikprabhat.com/maharashtra-cabinet-six-major-decisions-december-29-2026",
-  "mp4": "media/stories/20261230/story_13.mp4"
- },
- {
-  "hour": 14,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "महाराजांचा पुतळा *9 महिन्यांतच कोसळला!*",
-  "source_url": "https://www.deccanherald.com/amp/story/india%2Fmaharashtra%2Fmaharashtra-35-foot-statue-of-shivaji-maharaj-unveiled-by-pm-modi-last-year-collapses-3164577",
-  "mp4": "media/stories/20261230/story_14.mp4"
- },
- {
-  "hour": 15,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "भाजप नगरसेवकावर *10 वा गुन्हा!*",
-  "source_url": "https://sarkarnama.esakal.com/maharashtra/uttar-maharashtra/nashik-bjp-corporator-amol-patil-birthday-judicial-custody-dinkar-patil-10th-criminal-case-extortion-pistol-threat-satpur-police-nashik-gs97",
-  "mp4": "media/stories/20261230/story_15.mp4"
- }
+  {
+    "hour": 8,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "दिवाळीचं वचन, *नववर्ष आलं तरी पैसा नाही!*",
+    "source_url": "https://www.tv9marathi.com/maharashtra/maharashtra-news-live-updates-in-marathi-aajchya-thalak-batamya-29-december-2026-maharashtra-cold-weather-mumbai-temperature-us-cuba-airstrike-donald-trump-1838879.html",
+    "mp4": "media/stories/20261230/story_08.mp4"
+  },
+  {
+    "hour": 9,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "जनता दुष्काळात, महायुती *आपसात भांडणात!*",
+    "source_url": "https://www.tv9marathi.com/maharashtra/kalyan-dombivli-mahayuti-clash-bjp-warn-eknath-shinde-shrikant-shinde-shivsena-vs-bjp-1838949.html",
+    "mp4": "media/stories/20261230/story_09.mp4"
+  },
+  {
+    "hour": 10,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "2024 ची पाणीटंचाई, *पैसे 2026 संपताना!*",
+    "source_url": "https://prahaar.in/2026/12/29/maharashtra-drought-relief-9-talukas-318-crore",
+    "mp4": "media/stories/20261230/story_10.mp4"
+  },
+  {
+    "hour": 11,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "शेतकऱ्याला *₹5,000,* कुंभाला *₹36,000 कोटी!*",
+    "source_url": "https://www.navarashtra.com/politics/jalgaon-news-harshwardhan-sapkal-congress-drought-conference-faizpur-vg",
+    "mp4": "media/stories/20261230/story_11.mp4"
+  },
+  {
+    "hour": 12,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "सरकारी पुस्तकातच *संभाजी महाराजांची बदनामी?*",
+    "source_url": "https://www.tv9marathi.com/politics/sambhaji-maharaj-defamation-raut-slams-maharashtra-govt-over-controversial-book-reprint-1839888.html",
+    "mp4": "media/stories/20261230/story_12.mp4"
+  },
+  {
+    "hour": 13,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "बाईक टॅक्सीवर निर्णय, *लाडक्या बहिणींवर मौन!*",
+    "source_url": "https://www.dainikprabhat.com/maharashtra-cabinet-six-major-decisions-december-29-2026",
+    "mp4": "media/stories/20261230/story_13.mp4"
+  },
+  {
+    "hour": 14,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "महाराजांचा पुतळा *9 महिन्यांतच कोसळला!*",
+    "source_url": "https://www.deccanherald.com/amp/story/india%2Fmaharashtra%2Fmaharashtra-35-foot-statue-of-shivaji-maharaj-unveiled-by-pm-modi-last-year-collapses-3164577",
+    "mp4": "media/stories/20261230/story_14.mp4"
+  },
+  {
+    "hour": 15,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "भाजप नगरसेवकावर *10 वा गुन्हा!*",
+    "source_url": "https://sarkarnama.esakal.com/maharashtra/uttar-maharashtra/nashik-bjp-corporator-amol-patil-birthday-judicial-custody-dinkar-patil-10th-criminal-case-extortion-pistol-threat-satpur-police-nashik-gs97",
+    "mp4": "media/stories/20261230/story_15.mp4"
+  },
+  {
+    "hour": 16,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "देश प्रश्नांनी होरपळतोय, संसद *फक्त 7 दिवस!*",
+    "source_url": "https://www.deccanherald.com/india/2026-will-see-the-shortest-winter-session-of-parliament-since-2004-4243884",
+    "mp4": "media/stories/20261230/story_16.mp4"
+  }
 ]
