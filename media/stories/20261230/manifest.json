@@ -1,34 +1,42 @@
 [
- {
-  "hour": 8,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "दिवाळीचं वचन, *नववर्ष आलं तरी पैसा नाही!*",
-  "source_url": "https://www.tv9marathi.com/maharashtra/maharashtra-news-live-updates-in-marathi-aajchya-thalak-batamya-29-december-2026-maharashtra-cold-weather-mumbai-temperature-us-cuba-airstrike-donald-trump-1838879.html",
-  "mp4": "media/stories/20261230/story_08.mp4"
- },
- {
-  "hour": 9,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "जनता दुष्काळात, महायुती *आपसात भांडणात!*",
-  "source_url": "https://www.tv9marathi.com/maharashtra/kalyan-dombivli-mahayuti-clash-bjp-warn-eknath-shinde-shrikant-shinde-shivsena-vs-bjp-1838949.html",
-  "mp4": "media/stories/20261230/story_09.mp4"
- },
- {
-  "hour": 10,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "2024 ची पाणीटंचाई, *पैसे 2026 संपताना!*",
-  "source_url": "https://prahaar.in/2026/12/29/maharashtra-drought-relief-9-talukas-318-crore",
-  "mp4": "media/stories/20261230/story_10.mp4"
- },
- {
-  "hour": 11,
-  "only": "story",
-  "story_minute": 0,
-  "headline": "शेतकऱ्याला *₹5,000,* कुंभाला *₹36,000 कोटी!*",
-  "source_url": "https://www.navarashtra.com/politics/jalgaon-news-harshwardhan-sapkal-congress-drought-conference-faizpur-vg",
-  "mp4": "media/stories/20261230/story_11.mp4"
- }
+  {
+    "hour": 8,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "दिवाळीचं वचन, *नववर्ष आलं तरी पैसा नाही!*",
+    "source_url": "https://www.tv9marathi.com/maharashtra/maharashtra-news-live-updates-in-marathi-aajchya-thalak-batamya-29-december-2026-maharashtra-cold-weather-mumbai-temperature-us-cuba-airstrike-donald-trump-1838879.html",
+    "mp4": "media/stories/20261230/story_08.mp4"
+  },
+  {
+    "hour": 9,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "जनता दुष्काळात, महायुती *आपसात भांडणात!*",
+    "source_url": "https://www.tv9marathi.com/maharashtra/kalyan-dombivli-mahayuti-clash-bjp-warn-eknath-shinde-shrikant-shinde-shivsena-vs-bjp-1838949.html",
+    "mp4": "media/stories/20261230/story_09.mp4"
+  },
+  {
+    "hour": 10,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "2024 ची पाणीटंचाई, *पैसे 2026 संपताना!*",
+    "source_url": "https://prahaar.in/2026/12/29/maharashtra-drought-relief-9-talukas-318-crore",
+    "mp4": "media/stories/20261230/story_10.mp4"
+  },
+  {
+    "hour": 11,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "शेतकऱ्याला *₹5,000,* कुंभाला *₹36,000 कोटी!*",
+    "source_url": "https://www.navarashtra.com/politics/jalgaon-news-harshwardhan-sapkal-congress-drought-conference-faizpur-vg",
+    "mp4": "media/stories/20261230/story_11.mp4"
+  },
+  {
+    "hour": 12,
+    "only": "story",
+    "story_minute": 0,
+    "headline": "सरकारी पुस्तकातच *संभाजी महाराजांची बदनामी?*",
+    "source_url": "https://www.tv9marathi.com/politics/sambhaji-maharaj-defamation-raut-slams-maharashtra-govt-over-controversial-book-reprint-1839888.html",
+    "mp4": "media/stories/20261230/story_12.mp4"
+  }
 ]
