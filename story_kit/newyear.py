@@ -1,4 +1,5 @@
-"""Happy New Year 2027 greeting from INC. Kolhapur: 10 s animated 1080x1920 MP4 (fireworks, big 2027) + JPG.
+"""Happy New Year 2027 greeting: clean white, aesthetic, 10 s animated 1080x1920 MP4 + JPG.
+Animation: tricolour line draws, 2026 rolls to 2027, pastel confetti burst and drift, text rises in.
 usage: python3 newyear.py out.mp4 out.jpg [music.mp3]"""
 import sys, os, math, subprocess
 import numpy as np
@@ -10,107 +11,154 @@ import photo_reel as pr
 
 W, H, FPS, DUR = 1080, 1920, 30, 10.0
 F = pr.F
-SAF, GRN, WHITE, GOLD = (255, 153, 51), (19, 160, 60), (255, 255, 255), (255, 205, 90)
+SAF, GRN, NAVY, GOLD = (244, 130, 32), (26, 150, 72), (24, 40, 92), (214, 170, 70)
+INK, SOFT = (34, 34, 40), (110, 110, 120)
 rng = np.random.default_rng(2027)
+eo, eob = pr.eo, pr.eob
 
-# night sky with a faint tricolour glow at the bottom
-y = np.linspace(0, 1, H)[:, None, None]
-sky = np.array([6, 10, 30]) * (1 - y) + np.array([24, 18, 60]) * y
-SKY = Image.fromarray(np.repeat(sky, W, 1).astype(np.uint8)).convert("RGBA")
-glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); g = ImageDraw.Draw(glow)
-g.ellipse((-300, H - 420, W + 300, H + 380), fill=SAF + (70,))
-g.ellipse((-200, H - 260, W + 200, H + 500), fill=GRN + (80,))
-SKY.alpha_composite(glow.filter(ImageFilter.GaussianBlur(90)))
-stars = ImageDraw.Draw(SKY)
-for _ in range(160):
-    sx, sy = rng.integers(0, W), rng.integers(0, int(H * 0.7)); r = rng.choice([1, 1, 2])
-    stars.ellipse((sx - r, sy - r, sx + r, sy + r), fill=(255, 255, 255, int(rng.integers(90, 220))))
-
-# fireworks: (start time, x, y, colour, particles)
-BURSTS = []
-for i, (t0, x, yy, col) in enumerate([(0.2, 270, 420, SAF), (0.7, 810, 360, WHITE), (1.3, 540, 300, GRN),
-                                      (2.6, 200, 360, GOLD), (3.3, 880, 600, SAF), (4.4, 540, 470, WHITE),
-                                      (5.5, 300, 640, GRN), (6.3, 780, 300, GOLD), (7.4, 520, 560, SAF),
-                                      (8.2, 240, 280, WHITE), (8.8, 860, 460, GRN)]):
-    n = 90
-    ang = np.linspace(0, 2 * np.pi, n, endpoint=False) + rng.random(n) * 0.1
-    spd = 320 + rng.random(n) * 220
-    BURSTS.append((t0, x, yy, col, ang, spd))
+# warm white paper with a very soft vignette and two faint colour blooms
+BG = Image.new("RGBA", (W, H), (255, 253, 249, 255))
+bloom = Image.new("RGBA", (W, H), (0, 0, 0, 0)); bd = ImageDraw.Draw(bloom)
+bd.ellipse((-350, -300, 650, 600), fill=SAF + (28,)); bd.ellipse((500, 1350, 1450, 2250), fill=GRN + (26,))
+BG.alpha_composite(bloom.filter(ImageFilter.GaussianBlur(160)))
 
 
-def fireworks(t):
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    for t0, x, yy, col, ang, spd in BURSTS:
-        dt = t - t0
-        if dt < -0.5 or dt > 2.2: continue
-        if dt < 0:  # rocket going up
-            ry = yy + (-dt) * 900
-            d.ellipse((x - 5, ry - 5, x + 5, ry + 5), fill=GOLD + (230,))
-            d.line((x, ry, x, ry + 60), fill=GOLD + (120,), width=3)
-            continue
-        fade = max(0, 1 - dt / 2.2)
-        for a, v in zip(ang, spd):
-            dist = v * (1 - math.exp(-dt * 2.2))
-            px = x + math.cos(a) * dist; py = yy + math.sin(a) * dist + 60 * dt * dt
-            r = 8 * fade + 1.5
-            d.ellipse((px - r, py - r, px + r, py + r), fill=col + (int(255 * fade),))
-    glowl = lay.filter(ImageFilter.GaussianBlur(8))
-    glowl.alpha_composite(lay)
-    return glowl
+YSIZE = 330
+FY = F("pxb", YSIZE)
+PAD = 40
 
 
-def gold_text(txt, size):
-    f = F("pxb", size)
-    bb = f.getbbox(txt); w, h = bb[2] - bb[0] + 40, bb[3] - bb[1] + 40
-    mask = Image.new("L", (w, h), 0); ImageDraw.Draw(mask).text((20 - bb[0], 20 - bb[1]), txt, font=f, fill=255)
+def digit_img(d, c1=(255, 168, 60), c2=(214, 92, 20)):
+    """Digit on a canvas whose origin is the pen position, so digits line up by font advance."""
+    w = int(FY.getlength(d)) + 2 * PAD; h = int(YSIZE * 1.25) + 2 * PAD
+    mask = Image.new("L", (w, h), 0); ImageDraw.Draw(mask).text((PAD, PAD + YSIZE), d, font=FY, fill=255, anchor="ls")
     gy = np.linspace(0, 1, h)[:, None, None]
-    grad = np.array([255, 236, 160]) * (1 - gy) + np.array([230, 150, 30]) * gy
+    grad = np.array(c1) * (1 - gy) + np.array(c2) * gy
     im = Image.fromarray(np.repeat(grad, w, 1).astype(np.uint8)).convert("RGBA"); im.putalpha(mask)
-    sh = Image.new("RGBA", (w, h), (255, 170, 40, 0)); sh.putalpha(mask.filter(ImageFilter.GaussianBlur(18)))
-    out = Image.new("RGBA", (w, h), (0, 0, 0, 0)); out.alpha_composite(sh); out.alpha_composite(sh); out.alpha_composite(im)
+    sh = Image.new("RGBA", (w, h), (120, 60, 10, 0)); sh.putalpha(mask.point(lambda v: v * 55 // 255))
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0)); out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)), (0, 14))
+    out.alpha_composite(im)
     return out
 
 
-Y2027 = gold_text("2027", 360)
-LOGO = pr.logo(110, dark=True)
+DIG = {d: digit_img(d) for d in "02467"}
+TRACK = 12
+TOTAL = FY.getlength("2027") + 3 * TRACK
+X0 = W / 2 - TOTAL / 2 - PAD
+POS = [X0 + FY.getlength("2027"[:i]) + i * TRACK for i in range(4)]
+YR_Y = 640
 
 
-def text_layer(txt, font, size, col, y, maxw=960, stroke=0):
-    rows, end = pr.text_rows(txt, font, size, 0, y, col, GOLD, maxw, align="c", cx=W / 2, lh=1.22)
+def year_layer(t):
+    """2026 -> 2027: last digit rolls up between 0.9 s and 1.5 s."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    a = min(1, max(0, (t - 0.35) / 0.4))
+    if a <= 0: return lay
+    for i, d in enumerate("202"):
+        q = min(1, max(0, (t - 0.35 - i * 0.08) / 0.45))
+        im = DIG[d]
+        y = YR_Y + 60 * (1 - eo(q))
+        tmp = Image.new("RGBA", (W, H), (0, 0, 0, 0)); tmp.alpha_composite(im, (int(POS[i]), int(y)))
+        o = pr.transform(tmp, q); lay.alpha_composite(o)
+    # last digit window
+    cell_x = int(POS[3]); cell = Image.new("RGBA", (max(DIG['6'].width, DIG['7'].width), DIG['6'].height), (0, 0, 0, 0))
+    r = min(1, max(0, (t - 0.9) / 0.6)); r = eob(r, 1.2) if r < 1 else 1
+    h = DIG["6"].height
+    q6 = min(1, max(0, (t - 0.59) / 0.45))
+    if r < 1:
+        tmp6 = DIG["6"].copy()
+        if q6 < 1: tmp6.putalpha(tmp6.getchannel("A").point(lambda v: int(v * q6)))
+        cell.alpha_composite(tmp6, (0, int(-r * h * 0.9)))
+    cell.alpha_composite(DIG["7"], (0, int((1 - r) * h * 0.9)))
+    # clip to the digit window
+    m = Image.new("L", cell.size, 0); ImageDraw.Draw(m).rectangle((0, 20, cell.width, cell.height - 10), fill=255)
+    cell.putalpha(Image.fromarray(np.minimum(np.asarray(cell.getchannel("A")), np.asarray(m))))
+    lay.alpha_composite(cell, (cell_x, int(YR_Y + 60 * (1 - eo(q6)))))
+    # gentle float after the roll
+    if t > 1.6:
+        dy = 6 * math.sin((t - 1.6) * 2.2)
+        moved = Image.new("RGBA", (W, H), (0, 0, 0, 0)); moved.alpha_composite(lay, (0, int(dy))); lay = moved
+    return lay
+
+
+# confetti: burst from behind the year at 1.5 s, then slow drift; plus a light ambient fall
+COLS = [SAF, GRN, GOLD, NAVY, (255, 190, 120), (140, 205, 160)]
+N = 140
+bx = W / 2 + rng.normal(0, 60, N); by = YR_Y + 220 + rng.normal(0, 30, N)
+ang = rng.uniform(-math.pi, 0, N); spd = rng.uniform(500, 1300, N)
+rot0 = rng.uniform(0, 360, N); rotv = rng.uniform(-400, 400, N)
+shape = rng.integers(0, 3, N); size = rng.uniform(9, 20, N); col = rng.integers(0, len(COLS), N)
+AN = 50
+ax = rng.uniform(0, W, AN); ay0 = rng.uniform(-H, 0, AN); av = rng.uniform(80, 160, AN)
+acol = rng.integers(0, len(COLS), AN); asz = rng.uniform(7, 14, AN); arot = rng.uniform(0, 360, AN)
+
+
+def piece(d, x, y, s, rot, c, kind, alpha):
+    if alpha <= 0: return
+    if kind == 0:
+        d.ellipse((x - s / 2, y - s / 2, x + s / 2, y + s / 2), fill=c + (alpha,)); return
+    w, h = (s, s * 0.45) if kind == 1 else (s * 0.35, s * 1.1)
+    r = math.radians(rot); cs, sn = math.cos(r), math.sin(r) * abs(math.cos(r * 0.7))
+    pts = [(x + px * cs - py * sn, y + px * sn + py * cs) for px, py in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))]
+    d.polygon(pts, fill=c + (alpha,))
+
+
+def confetti(t):
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    dt = t - 1.5
+    if dt > 0:
+        for i in range(N):
+            k = 1 - math.exp(-dt * 3.0)
+            x = bx[i] + math.cos(ang[i]) * spd[i] * k / 3.0 + 30 * math.sin(dt * 2 + i)
+            y = by[i] + math.sin(ang[i]) * spd[i] * k / 3.0 + 70 * dt * dt
+            a = int(255 * max(0, 1 - max(0, dt - 1.2) / 1.6))
+            piece(d, x, y, size[i], rot0[i] + rotv[i] * dt, COLS[col[i]], shape[i] % 3, a)
+    for i in range(AN):
+        y = (ay0[i] + av[i] * t) % (H + 100) - 50
+        x = ax[i] + 25 * math.sin(t * 1.3 + i)
+        piece(d, x, y, asz[i], arot[i] + 90 * t, COLS[acol[i]], 1 + i % 2, int(110 * min(1, t / 1.2)))
+    return lay
+
+
+def text_layer(txt, font, size, col, y, hl=SAF, maxw=940, spacing=None):
+    if spacing:  # letter-spaced latin line
+        f = F(font, size); chars = list(txt)
+        tw = sum(f.getlength(c) for c in chars) + spacing * (len(chars) - 1)
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); x = W / 2 - tw / 2
+        for c in chars:
+            d.text((x, y + size), c, font=f, fill=col, anchor="ls"); x += f.getlength(c) + spacing
+        return lay, y + size * 1.3
+    rows, end = pr.text_rows(txt, font, size, 0, y, col, hl, maxw, align="c", cx=W / 2, lh=1.3)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     for r in rows: lay.alpha_composite(r)
     return lay, end
 
 
-L_HAPPY, e1 = text_layer("Happy New Year", "pxb", 86, WHITE, 1080)
-L_MR, e2 = text_layer("नववर्षाच्या *हार्दिक शुभेच्छा!*", "mxb", 104, WHITE, e1 + 20)
-L_MSG, e3 = text_layer("सर्व कोल्हापूरकरांना आणि महाराष्ट्रातील जनतेला नवीन वर्ष सुख, समृद्धी आणि आरोग्याचे जावो.",
-                       "mm", 54, (235, 235, 245), e2 + 40, maxw=920)
-L_FROM, _ = text_layer("— INC. कोल्हापूर", "mb", 60, SAF, e3 + 50)
-# tricolour line under the logo
-L_LINE = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dl = ImageDraw.Draw(L_LINE)
-for i, c in enumerate((SAF, WHITE, GRN)):
-    dl.rectangle((W / 2 - 180 + i * 120, 250, W / 2 - 60 + i * 120, 258), fill=c)
+L_HNY, e1 = text_layer("HAPPY NEW YEAR", "psb", 60, NAVY, 1130, spacing=14)
+L_MR, e2 = text_layer("नववर्षाच्या *हार्दिक शुभेच्छा!*", "mxb", 96, INK, e1 + 30)
+L_MSG, e3 = text_layer("नवीन वर्ष आपणा सर्वांना सुख, समृद्धी, आरोग्य आणि आनंदाचे जावो.", "mm", 50, SOFT, e2 + 36, maxw=860)
+L_FROM, _ = text_layer("— INC. Kolhapur", "pm", 46, SAF, e3 + 70)
+LOGO = pr.logo(118, dark=False)
 
 
 def frame(t):
-    im = SKY.copy()
-    im.alpha_composite(fireworks(t))
-    im.alpha_composite(pr.transform(Image.new("RGBA", (W, H), (0, 0, 0, 0)), 1.0) or Image.new("RGBA", (W, H)))
-    lg = Image.new("RGBA", (W, H), (0, 0, 0, 0)); lg.alpha_composite(LOGO, (int(W / 2 - LOGO.width / 2), 110))
-    o = pr.transform(lg, min(1, t / 0.5)); im.alpha_composite(o)
-    o = pr.transform(L_LINE, min(1, max(0, (t - 0.3) / 0.5))); im.alpha_composite(o) if o else None
-    # 2027 pops in with a bounce, then breathes
-    p = (t - 0.4) / 0.6
+    im = BG.copy()
+    im.alpha_composite(confetti(t))
+    # logo
+    lg = Image.new("RGBA", (W, H), (0, 0, 0, 0)); lg.alpha_composite(LOGO, (int(W / 2 - LOGO.width / 2), 200))
+    im.alpha_composite(pr.transform(lg, min(1, t / 0.5)))
+    # tricolour line draws out from the centre
+    p = eo((t - 0.15) / 0.7)
     if p > 0:
-        sc = (0.4 + 0.6 * pr.eob(p)) if p < 1 else 1 + 0.015 * math.sin((t - 1) * 3)
-        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); lay.alpha_composite(Y2027, (int(W / 2 - Y2027.width / 2), 560))
-        o = pr.transform(lay, min(1, p * 2), scale=sc)
-        if o is not None: im.alpha_composite(o)
-    for lay, t0, dy in ((L_HAPPY, 1.3, 40), (L_MR, 1.8, 50), (L_MSG, 2.6, 40), (L_FROM, 3.4, 30)):
-        q = (t - t0) / 0.5
+        d = ImageDraw.Draw(im); half = 230 * p
+        d.rectangle((W / 2 - half, 400, W / 2 - half / 3, 406), fill=SAF)
+        d.rectangle((W / 2 - half / 3, 400, W / 2 + half / 3, 406), fill=(205, 205, 210))
+        d.rectangle((W / 2 + half / 3, 400, W / 2 + half, 406), fill=GRN)
+    im.alpha_composite(year_layer(t))
+    for lay, t0, dy in ((L_HNY, 1.9, 30), (L_MR, 2.3, 40), (L_MSG, 3.0, 30), (L_FROM, 3.7, 20)):
+        q = (t - t0) / 0.6
         if q > 0:
-            o = pr.transform(lay, min(1, q * 1.6), dy=dy * (1 - pr.eo(q)))
+            o = pr.transform(lay, min(1, q * 1.4), dy=dy * (1 - eo(q)))
             if o is not None: im.alpha_composite(o)
     return im
 
@@ -122,12 +170,12 @@ def main():
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                           "-r", str(FPS), "-i", "-", "-stream_loop", "-1", "-i", music, "-filter_complex",
                           f"[0:v]format=yuv420p[v];[1:a]atrim=0:{DUR},afade=t=in:d=0.4,afade=t=out:st={DUR - 0.8}:d=0.8[a]",
-                          "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+                          "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "17", "-preset", "veryfast",
                           "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)
     cover = None
     for f in range(int(FPS * DUR)):
         fr = frame(f / FPS).convert("RGB"); p.stdin.write(fr.tobytes())
-        if f == int(FPS * 5.2): cover = fr
+        if f == int(FPS * 5.0): cover = fr
     p.stdin.close()
     if p.wait(): raise SystemExit("ffmpeg failed")
     os.replace(tmp, out); cover.save(jpg, quality=93)
