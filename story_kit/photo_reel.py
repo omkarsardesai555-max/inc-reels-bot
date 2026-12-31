@@ -716,7 +716,9 @@ def pick_music(s):
 
 def auto_layout():
     used = []
-    for p in sorted(glob.glob(os.path.join(ROOT, "media/scam/*/manifest.json"))):
+    files = glob.glob(os.path.join(ROOT, "media/scam/*/manifest.json")) + glob.glob(os.path.join(ROOT, "media/manual/*/manifest.json"))
+    files.sort(key=lambda f: (os.path.basename(os.path.dirname(f)), f))  # by date folder; both go on the same grid
+    for p in files:
         try:
             for e in json.load(open(p)):
                 if e.get("layout"): used.append(e["layout"])
@@ -734,6 +736,7 @@ def main():
     ap.add_argument("json"); ap.add_argument("mp4"); ap.add_argument("jpg")
     ap.add_argument("--layout", default="auto"); ap.add_argument("--palette", type=int, default=None)
     ap.add_argument("--music", default=None)
+    ap.add_argument("--no-music", action="store_true", help="silent video, for manual posting with Instagram's own music")
     a = ap.parse_args()
     s = json.load(open(a.json, encoding="utf-8"))
     for k in ("headline", "claim", "fact", "verdict", "photos"):
@@ -746,13 +749,19 @@ def main():
     photos = [(p, focus_of(p)) for p, _ in photos]
     bg, E, yend = LAYOUT_FN[name](s, pal, photos)
     if yend > 1860: raise SystemExit(f"TEXT OVERFLOW ({name}, y={int(yend)}): shorten claim/fact/headline")
-    music = a.music or pick_music(s)
     tmp = a.mp4 + ".tmp.mp4"
-    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                          "-r", str(FPS), "-i", "-", "-i", music, "-filter_complex",
-                          f"[0:v]format=yuv420p[v];[1:a]atrim=0:{DUR},afade=t=out:st={DUR - 0.6}:d=0.6[a]",
-                          "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
-                          "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)
+    if a.no_music:
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+               "-r", str(FPS), "-i", "-", "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+               "-t", str(DUR), "-movflags", "+faststart", tmp]
+    else:
+        music = a.music or pick_music(s)
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+               "-r", str(FPS), "-i", "-", "-i", music, "-filter_complex",
+               f"[0:v]format=yuv420p[v];[1:a]atrim=0:{DUR},afade=t=out:st={DUR - 0.6}:d=0.6[a]",
+               "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+               "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", tmp]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     last = None
     for f in range(int(FPS * DUR)):
         last = render(bg, E, f / FPS).convert("RGB"); p.stdin.write(last.tobytes())
