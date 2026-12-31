@@ -73,6 +73,13 @@ def wrap(s, font, maxw):
     return rows
 
 
+def fitw(txt, fname, size, maxw, minsize=24):
+    """Largest size <= size at which a single line fits maxw."""
+    while size > minsize and F(fname, size).getlength(txt) > maxw:
+        size -= 2
+    return size
+
+
 def fit(s, fname, size, maxw, maxrows, minsize=40):
     while size > minsize and len(wrap(s, F(fname, size), maxw)) > maxrows:
         size -= 4
@@ -194,6 +201,8 @@ def stamp_on(s, claim_layer, t0, size=64, angle=-10, side="corner"):
     bb = claim_layer.getbbox() or (0, 0, W, H // 2)
     x = min(W - st.width - 8, bb[2] - st.width + 30)
     y = max(150, bb[1] - st.height * 0.5)
+    if side == "below":  # under a narrow column, where there is free space
+        x = min(W - st.width - 8, bb[2] - st.width + 10); y = bb[3] - st.height * 0.3
     if side == "right":  # claim text was wrapped narrow to leave room on the right
         x = min(W - st.width - 8, bb[2] + 16); y = (bb[1] + bb[3]) / 2 - st.height / 2
     return (place(st, x, y), t0, "stamp")
@@ -220,16 +229,16 @@ def card(w, h, fill, radius=28, outline=None):
 def claim_fact_block(x, y, w, s, pal, dark=True, fname="mb", size=44, gap=26):
     """Two cards: red cross claim, green tick fact. Returns ([layers], y_end)."""
     out = []
-    for kind, label, txt in (("x", "दावा", s["claim"]), ("v", "सत्य", s["fact"])):
+    for kind, label, txt in (("x", s["_cl"], s["claim"]), ("v", s["_fl"], s["fact"])):
         f = F(fname, size); rows = wrap(txt, f, w - 170)
-        ch = int(70 + len(rows) * size * 1.25 + 20)
+        ch = int(80 + len(rows) * size * 1.25 + 20)
         fill = (255, 255, 255, 235) if not dark else ((60, 16, 16, 225) if kind == "x" else (12, 52, 24, 225))
         im, d = layer()
         im.alpha_composite(card(w, ch, fill, outline=(RED if kind == "x" else GRN) + (255,)), (x, int(y)))
         icon(kind, d, x + 62, int(y) + 62, 34)
         tc = WHITE if dark else INK
-        d.text((x + 120, int(y) + 58), label, font=F("mxb", 34), fill=(RED if kind == "x" else GRN) if not dark else (255, 200, 190) if kind == "x" else (190, 255, 200), anchor="ls")
-        yy = y + 64
+        d.text((x + 120, int(y) + 58), label, font=F("mxb", fitw(label, "mxb", 40, w - 140)), fill=(RED if kind == "x" else GRN) if not dark else (255, 200, 190) if kind == "x" else (190, 255, 200), anchor="ls")
+        yy = y + 74
         for row in rows:
             d.text((x + 120, yy + size), " ".join(t for t, _ in row), font=f, fill=tc, anchor="ls"); yy += size * 1.25
         out.append(im); y += ch + gap
@@ -279,8 +288,8 @@ def L_split(s, pal, photos):
     for i, r in enumerate(rows): E.append((r, 1.0 + 0.3 * i, "slam"))
     y += 30
     cards, y = claim_fact_block(70, y, 940, s, pal, dark=True, size=42)
-    E.append((cards[0], 2.6, "slide")); E.append((cards[1], 3.6, "slideR"))
-    E.append(stamp_on(s, cards[0], 4.8))
+    E.append((cards[0], 2.4, "slide")); E.append((cards[1], 4.8, "slideR"))
+    E.append(stamp_on(s, cards[0], 6.2))
     return bg, E, y
 
 
@@ -311,8 +320,8 @@ def L_polaroid(s, pal, photos):
     for i, r in enumerate(rows): E.append((r, 0.5 + 0.28 * i, "drop"))
     y = py + sh0.height + 10
     cards, y = claim_fact_block(70, y, 940, s, pal, dark=True, size=40, gap=20)
-    E.append((cards[0], 2.8, "rise")); E.append((cards[1], 3.7, "rise"))
-    E.append(stamp_on(s, cards[0], 4.9, angle=10))
+    E.append((cards[0], 2.4, "rise")); E.append((cards[1], 4.8, "rise"))
+    E.append(stamp_on(s, cards[0], 6.2, angle=10))
     return bg, E, y
 
 
@@ -339,35 +348,37 @@ def L_newspaper(s, pal, photos):
         return im
     E = []
     size = fit(s["headline"], "mxb", 92, 960, 3, 56)
+    while size > 52 and 318 + len(wrap(s["headline"], F("mxb", size), 960)) * size * 1.15 > 628:
+        size -= 4
     rows, y = text_rows(s["headline"], "mxb", size, 60, 318, INK, RED, 960, lh=1.15)
     for i, r in enumerate(rows): E.append((r, 0.4 + 0.25 * i, "fade"))
     # photo is in bg at 640; headline must stay above it
     head_end = y
     y = 640 + PH + 40
     colw = 450
-    for j, (kind, label, txt) in enumerate((("x", "दावा", s["claim"]), ("v", "सत्य", s["fact"]))):
+    for j, (kind, label, txt) in enumerate((("x", s["_cl"], s["claim"]), ("v", s["_fl"], s["fact"]))):
         x = 60 + j * (colw + 60)
         im, dd = layer(); icon(kind, dd, x + 26, y + 26, 26)
-        dd.text((x + 66, y + 42), label, font=F("mxb", 44), fill=RED if kind == "x" else GRN, anchor="ls")
+        dd.text((x + 66, y + 42), label, font=F("mxb", fitw(label, "mxb", 44, colw - 70)), fill=RED if kind == "x" else GRN, anchor="ls")
         rr, ye = text_rows(txt, "mm", 44, x, y + 74, INK, INK, colw, lh=1.28)
         for r in rr: im.alpha_composite(r)
-        E.append((im, 2.6 + j * 1.0, "fade"))
+        E.append((im, 2.4 + j * 2.4, "fade"))
         if j == 0: CL = im
         y_end = ye
     im, dd = layer(); dd.line((60 + colw + 30, y, 60 + colw + 30, y + 400), fill=INK, width=2); E.append((im, 2.5, "fade"))
-    E.append(stamp_on(s, CL, 4.6, angle=-9))
+    E.append(stamp_on(s, CL, 6.2, angle=-9, side="below"))
     E.append((place(logo(70, dark=False), 60, 1790), 0.2, "fade"))
-    return bg, E, max(y_end, head_end if head_end < 630 else 9999)
+    return bg, E, max(y_end, head_end if head_end < 636 else 9999)
 
 
 def L_spotlight(s, pal, photos):
     path, foc = photos[0]; src = grade(load(path))
     yy, xx = np.mgrid[0:H, 0:W]
-    r = np.sqrt((xx - W / 2) ** 2 + (yy - 640) ** 2) / 1300
+    r = np.sqrt((xx - W / 2) ** 2 + (yy - 600) ** 2) / 1300
     c0, c1 = np.array(pal["acc"]), np.array(pal["deep"])
     g = c0[None, None] * (1 - np.clip(r, 0, 1))[..., None] ** 1.0 * 0.85 + c1[None, None] * np.clip(r + 0.15, 0, 1)[..., None]
     base = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).convert("RGBA")
-    D = 660; cx, cy = W // 2, 640
+    D = 600; cx, cy = W // 2, 600
     mask = Image.new("L", (D, D), 0); ImageDraw.Draw(mask).ellipse((0, 0, D - 1, D - 1), fill=255)
     def bg(t):
         im = base.copy(); d = ImageDraw.Draw(im)
@@ -387,8 +398,8 @@ def L_spotlight(s, pal, photos):
         ph2 = cover(grade(load(p2), 0.7), d2, d2, f2, 1.2).convert("RGBA")
         m2 = Image.new("L", (d2, d2), 0); ImageDraw.Draw(m2).ellipse((0, 0, d2 - 1, d2 - 1), fill=255); ph2.putalpha(m2)
         ring = Image.new("RGBA", (d2 + 20, d2 + 20), (0, 0, 0, 0)); ImageDraw.Draw(ring).ellipse((0, 0, d2 + 19, d2 + 19), fill=RED)
-        ring.alpha_composite(ph2, (10, 10)); E.append((place(ring, 60, 820), 0.8, "pop"))
-    y = 1010
+        ring.alpha_composite(ph2, (10, 10)); E.append((place(ring, 50, 700), 0.8, "pop"))
+    y = 950
     im, d = layer(); d.text((W / 2, y + 40), s["kicker"] + "  ·  " + s["time"], font=F("mb", 38), fill=(255, 240, 220), anchor="ms"); E.append((im, 0.6, "fade"))
     y += 70
     size = fit(s["headline"], "mxb", 88, 960, 3, 56)
@@ -397,7 +408,9 @@ def L_spotlight(s, pal, photos):
     y += 30
     # claim with animated strike-through
     f = F("mb", 44); crow = wrap(s["claim"], f, 600); CX = W / 2 - 130
-    im, d = layer(); yy0 = y
+    im, d = layer()
+    d.text((CX, y + 38), s["_cl"], font=F("mxb", fitw(s["_cl"], "mxb", 38, 600)), fill=(255, 200, 120), anchor="ms"); y += 54
+    yy0 = y
     for row in crow:
         txt = " ".join(t for t, _ in row); d.text((CX, y + 44), txt, font=f, fill=(255, 225, 215), anchor="ms"); y += 44 * 1.3
     E.append((im, 2.6, "fade")); CL = im
@@ -405,16 +418,17 @@ def L_spotlight(s, pal, photos):
     for i, row in enumerate(crow):
         txt = " ".join(t for t, _ in row); tw = f.getlength(txt)
         strikes.append((CX - tw / 2 - 10, yy0 + 44 * 1.3 * i + 30, tw + 20))
-    E.append((strikes, 3.4, "strike"))
+    E.append((strikes, 3.8, "strike"))
     y += 30
     f2 = F("mb", 44); frow = wrap(s["fact"], f2, 860)
+    imL, dL = layer(); dL.text((W / 2, y + 38), s["_fl"], font=F("mxb", 40), fill=(200, 255, 200), anchor="ms"); E.append((imL, 4.6, "fade")); y += 56
     ph = int(len(frow) * 44 * 1.3 + 50)
     im, d = layer(); d.rounded_rectangle((70, y, W - 70, y + ph), radius=ph // 2 if len(frow) == 1 else 36, fill=(255, 255, 255, 245))
     yy = y + 25
     for row in frow:
         d.text((W / 2, yy + 44), " ".join(t for t, _ in row), font=f2, fill=GRN, anchor="ms"); yy += 44 * 1.3
-    E.append((im, 4.2, "pop")); y += ph
-    E.append(stamp_on(s, CL, 5.0, angle=-14, side="right"))
+    E.append((im, 4.8, "pop")); y += ph
+    E.append(stamp_on(s, CL, 6.2, angle=-14, side="right"))
     return bg, E, y
 
 
@@ -447,11 +461,12 @@ def L_band(s, pal, photos):
         h.alpha_composite(r); E.append((h, 0.6 + 0.28 * i, "slide"))
     # quote card overlapping band bottom
     f = F("mm", 46); qrows = wrap(s["claim"], f, 820)
-    qh = int(90 + len(qrows) * 46 * 1.28)
+    qh = int(110 + len(qrows) * 46 * 1.28)
     im, d = layer(); top = BY + BH - qh // 2
     d.rounded_rectangle((60, top, W - 60, top + qh), radius=24, fill=(250, 250, 250, 250))
     d.text((90, top + 100), "“", font=F("pxb", 140), fill=RED, anchor="ls")
-    yy = top + 50
+    d.text((190, top + 52), s["_cl"], font=F("mxb", fitw(s["_cl"], "mxb", 36, 800)), fill=RED, anchor="ls")
+    yy = top + 66
     for row in qrows:
         d.text((190, yy + 46), " ".join(t for t, _ in row), font=f, fill=INK, anchor="ls"); yy += 46 * 1.28
     E.append((im, 2.4, "rise")); CL = im
@@ -459,12 +474,12 @@ def L_band(s, pal, photos):
     f2 = F("mb", 46); frows = wrap(s["fact"], f2, 820)
     fh = int(110 + len(frows) * 46 * 1.28)
     im, d = layer(); d.rectangle((0, y, W, y + fh), fill=GRN + (255,))
-    d.text((60, y + 66), "सत्य", font=F("mxb", 44), fill=(210, 255, 210), anchor="ls")
+    d.text((60, y + 66), s["_fl"], font=F("mxb", 44), fill=(210, 255, 210), anchor="ls")
     yy = y + 80
     for row in frows:
         d.text((60, yy + 46), " ".join(t for t, _ in row), font=f2, fill=WHITE, anchor="ls"); yy += 46 * 1.28
-    E.append((im, 3.6, "wipe")); y += fh
-    E.append(stamp_on(s, CL, 4.8, angle=10))
+    E.append((im, 4.8, "wipe")); y += fh
+    E.append(stamp_on(s, CL, 6.2, angle=10))
     return bg, E, y
 
 
@@ -500,18 +515,20 @@ def L_fullbleed(s, pal, photos):
     size = fit(s["headline"], "mxb", 104, 960, 3, 60)
     hrows = len(wrap(s["headline"], F("mxb", size), 960))
     f2 = F("mm", 40)
-    need = hrows * size * 1.12 + 30 + (len(wrap(s["claim"], f2, 640)) + len(wrap(s["fact"], f2, 880))) * 50 + 44
+    need = hrows * size * 1.12 + 30 + (len(wrap(s["claim"], f2, 640)) + len(wrap(s["fact"], f2, 880))) * 50 + 44 + 96
     y = H - 110 - need
     rows, y = text_rows(s["headline"], "mxb", size, 60, y, WHITE, pal["acc"], 960, lh=1.12)
     for i, r in enumerate(rows): E.append((r, 0.9 + 0.3 * i, "rise"))
     y += 30
     for j, (kind, txt) in enumerate((("x", s["claim"]), ("v", s["fact"]))):
-        im, d = layer(); icon(kind, d, 90, int(y) + 30, 28)
+        im, d = layer(); icon(kind, d, 90, int(y) + 22, 26)
+        lab = s["_cl"] if kind == "x" else s["_fl"]
+        d.text((140, y + 36), lab, font=F("mxb", fitw(lab, "mxb", 36, 860)), fill=(255, 190, 180) if kind == "x" else (170, 255, 180), anchor="ls"); y += 48
         rr, ye = text_rows(txt, "mm", 40, 140, y, (235, 235, 235) if kind == "x" else (200, 255, 205), WHITE, 640 if kind == "x" else 880, lh=1.25)
         for r in rr: im.alpha_composite(r)
-        E.append((im, 2.6 + j, "slide")); y = ye + 22
+        E.append((im, 2.4 + j * 2.4, "slide")); y = ye + 22
         if j == 0: CL = im
-    E.append(stamp_on(s, CL, 4.6, side="right"))
+    E.append(stamp_on(s, CL, 6.2, side="right"))
     return bg, E, y
 
 
@@ -520,9 +537,10 @@ def L_magazine(s, pal, photos):
     base = Image.new("RGBA", (W, H), (248, 246, 240, 255)); d0 = ImageDraw.Draw(base)
     d0.rectangle((0, 0, 150, H), fill=pal["deep"])
     PX, PW, PH = 150, W - 150, 1000
-    vt = Image.new("RGBA", (1000, 150), (0, 0, 0, 0)); dv = ImageDraw.Draw(vt)
-    dv.text((40, 112), (s["kicker"] + "  •  " + s["time"]), font=F("mxb", 64), fill=pal["acc"], anchor="ls")
-    base.alpha_composite(vt.rotate(90, expand=True), (0, 300))
+    vt = Image.new("RGBA", (1500, 150), (0, 0, 0, 0)); dv = ImageDraw.Draw(vt)
+    vtxt = s["kicker"] + "  •  " + s["time"]
+    dv.text((40, 112), vtxt, font=F("mxb", fitw(vtxt, "mxb", 64, 1450)), fill=pal["acc"], anchor="ls")
+    base.alpha_composite(vt.rotate(90, expand=True), (0, 260))
     def bg(t):
         im = base.copy()
         im.paste(cover(src, PW, PH, foc, 1.0 + 0.07 * (t / DUR)), (PX, 0))
@@ -534,14 +552,14 @@ def L_magazine(s, pal, photos):
     for i, r in enumerate(rows): E.append((r, 0.7 + 0.28 * i, "slide"))
     y += 24
     im, d = layer(); d.line((200, y, 360, y), fill=INK, width=5); E.append((im, 1.8, "fade")); y += 30
-    for j, (kind, lab, txt) in enumerate((("x", "दावा", s["claim"]), ("v", "सत्य", s["fact"]))):
+    for j, (kind, lab, txt) in enumerate((("x", s["_cl"], s["claim"]), ("v", s["_fl"], s["fact"]))):
         im, d = layer()
-        d.text((200, y + 40), lab, font=F("mxb", 40), fill=RED if kind == "x" else GRN, anchor="ls")
-        rr, ye = text_rows(txt, "mm", 40, 320, y, INK, INK, 480 if kind == "x" else 720, lh=1.25)
+        d.text((200, y + 38), lab, font=F("mxb", fitw(lab, "mxb", 38, 840)), fill=RED if kind == "x" else GRN, anchor="ls")
+        rr, ye = text_rows(txt, "mm", 40, 200, y + 50, INK, INK, 600 if kind == "x" else 840, lh=1.25)
         for r in rr: im.alpha_composite(r)
-        E.append((im, 2.6 + j, "rise")); y = ye + 20
+        E.append((im, 2.4 + j * 2.4, "rise")); y = ye + 22
         if j == 0: CL = im
-    E.append(stamp_on(s, CL, 4.6, angle=8, side="right"))
+    E.append(stamp_on(s, CL, 6.2, angle=8, side="right"))
     return bg, E, y
 
 
@@ -565,18 +583,18 @@ def L_tiles(s, pal, photos):
     E.append((im, 0.8, "pop")); y += hh + G
     th = 0
     tiles = []
-    for kind, lab, txt, fill in (("x", "दावा", s["claim"], (150, 28, 28, 255)), ("v", "सत्य", s["fact"], (16, 110, 40, 255))):
+    for kind, lab, txt, fill in (("x", s["_cl"], s["claim"], (150, 28, 28, 255)), ("v", s["_fl"], s["fact"], (16, 110, 40, 255))):
         rows = wrap(txt, F("mm", 38), TW - 60); tiles.append((kind, lab, rows, fill)); th = max(th, int(110 + len(rows) * 38 * 1.25 + 30))
     for j, (kind, lab, rows, fill) in enumerate(tiles):
         x = G + j * (TW + G); im, d = layer()
         d.rounded_rectangle((x, y, x + TW, y + th), radius=22, fill=fill); icon(kind, d, x + 54, y + 56, 28)
-        d.text((x + 100, y + 72), lab, font=F("mxb", 42), fill=WHITE, anchor="ls"); yy = y + 110
+        d.text((x + 100, y + 72), lab, font=F("mxb", fitw(lab, "mxb", 42, TW - 120)), fill=WHITE, anchor="ls"); yy = y + 110
         for row in rows:
             d.text((x + 30, yy + 38), " ".join(t for t, _ in row), font=F("mm", 38), fill=WHITE, anchor="ls"); yy += 38 * 1.25
-        E.append((im, 2.4 + j * 0.9, "pop"))
+        E.append((im, 2.4 + j * 2.4, "pop"))
         if j == 0: CL = im
     y += th
-    E.append(stamp_on(s, CL, 4.4, angle=-8))
+    E.append(stamp_on(s, CL, 6.2, angle=-8, side="below"))
     return bg, E, y
 
 
@@ -592,8 +610,8 @@ def L_tv(s, pal, photos):
         d.rectangle((SX, SY + SH - 120, SX + SW, SY + SH - 50), fill=pal["acc"])
         d.text((SX + 30, SY + SH - 70), s["kicker"], font=F("mxb", 44), fill=WHITE, anchor="ls")
         d.rectangle((SX, SY + SH - 50, SX + SW, SY + SH), fill=(250, 250, 250))
-        tick = "  •  ".join([s["claim"], s["fact"]] * 3)
-        f = F("mm", 32); off = (t * 160) % (f.getlength(s["claim"] + "  •  " + s["fact"] + "  •  "))
+        tick = "  •  ".join([s["_cl"] + ": " + s["claim"], s["_fl"] + " " + s["fact"]] * 3)
+        f = F("mm", 32); off = (t * 160) % (f.getlength(s["_cl"] + ": " + s["claim"] + "  •  " + s["_fl"] + " " + s["fact"] + "  •  "))
         d.text((SX + 20 - off, SY + SH - 14), tick, font=f, fill=INK, anchor="ls")
         if int(t * 2) % 2 == 0: d.ellipse((SX + SW - 60, SY + 30, SX + SW - 30, SY + 60), fill=RED)
         return im
@@ -609,8 +627,8 @@ def L_tv(s, pal, photos):
     yy = y + 25
     for row in frow:
         d.text((W / 2, yy + 42), " ".join(t for t, _ in row), font=f, fill=WHITE, anchor="ms"); yy += 42 * 1.3
-    E.append((im, 2.8, "wipe")); y += ph
-    st = stamp(s["verdict"], 74, angle=-12); E.append((place(st, SX + SW - st.width - 10, SY + SH - 120 - st.height * 0.45), 4.5, "stamp"))
+    E.append((im, 4.8, "wipe")); y += ph
+    st = stamp(s["verdict"], 74, angle=-12); E.append((place(st, SX + SW - st.width - 10, SY + SH - 120 - st.height * 0.45), 6.2, "stamp"))
     return bg, E, y
 
 
@@ -637,15 +655,15 @@ def L_torn(s, pal, photos):
     rows, y = text_rows(s["headline"], "mxb", size, 60, PH + 60, INK, pal["acc"] if pal["acc"] != (255, 179, 0) else RED, 960, lh=1.15)
     for i, r in enumerate(rows): E.append((r, 0.9 + 0.28 * i, "drop"))
     y += 30
-    for j, (kind, lab, txt) in enumerate((("x", "दावा", s["claim"]), ("v", "सत्य", s["fact"]))):
+    for j, (kind, lab, txt) in enumerate((("x", s["_cl"], s["claim"]), ("v", s["_fl"], s["fact"]))):
         im, d = layer(); col = RED if kind == "x" else GRN
         d.rectangle((60, y, 72, y + 40 + len(wrap(txt, F("mm", 40), 900)) * 50), fill=col)
         d.text((95, y + 36), lab, font=F("mxb", 36), fill=col, anchor="ls")
         rr, ye = text_rows(txt, "mm", 40, 95, y + 44, INK, INK, 900, lh=1.25)
         for r in rr: im.alpha_composite(r)
-        E.append((im, 2.6 + j, "slide")); y = ye + 24
+        E.append((im, 2.4 + j * 2.4, "slide")); y = ye + 24
         if j == 0: CL = im
-    E.append(stamp_on(s, CL, 4.6, angle=12))
+    E.append(stamp_on(s, CL, 6.2, angle=12))
     return bg, E, y
 
 
@@ -731,6 +749,14 @@ def auto_layout():
     return name, len(used) % len(PALETTES)
 
 
+def prep(s):
+    s.setdefault("kicker", ""); s.setdefault("time", "")
+    # story labels: "<who> म्हणाले:" then "पण सत्य काय?" so a first-time viewer gets the context
+    s["_cl"] = (s["claim_by"].strip() + " म्हणाले:") if s.get("claim_by") else s.get("claim_label", "दावा")
+    s["_fl"] = s.get("fact_label", "पण सत्य काय?")
+    return s
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("json"); ap.add_argument("mp4"); ap.add_argument("jpg")
@@ -741,7 +767,7 @@ def main():
     s = json.load(open(a.json, encoding="utf-8"))
     for k in ("headline", "claim", "fact", "verdict", "photos"):
         if not s.get(k): raise SystemExit(f"missing field: {k}")
-    s.setdefault("kicker", "दावा विरुद्ध सत्य"); s.setdefault("time", "")
+    prep(s)
     name, pal_i = auto_layout() if a.layout == "auto" else (a.layout, 0)
     if a.palette is not None: pal_i = a.palette
     pal = PALETTES[pal_i % len(PALETTES)]
