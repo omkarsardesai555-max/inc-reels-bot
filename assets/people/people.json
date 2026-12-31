@@ -1,4 +1,14 @@
 {
- "assets/people/sanjay-raut/raut_01.jpg": [0.45, 0.36],
- "assets/people/sanjay-raut/raut_02.jpg": [0.63, 0.37]
+ "assets/people/sanjay-raut/raut_01.jpg": [
+  0.45,
+  0.36
+ ],
+ "assets/people/sanjay-raut/raut_02.jpg": [
+  0.63,
+  0.37
+ ],
+ "assets/people/_generic/fort_illustration.jpg": [
+  0.5,
+  0.45
+ ]
 }
