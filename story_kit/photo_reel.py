@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps, ImageEnhance
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 W, H, FPS, DUR = 1080, 1920, 30, 10.0
-LAYOUTS = ["split", "polaroid", "newspaper", "spotlight", "band"]
+LAYOUTS = ["split", "fullbleed", "polaroid", "tiles", "newspaper", "tv", "spotlight", "magazine", "band", "torn"]
 
 FONTS = {
     "pr": os.path.join(HERE, "Poppins-400.ttf"), "pm": os.path.join(HERE, "Poppins-500.ttf"),
@@ -120,7 +120,8 @@ def cover(img, w, h, focus=(0.5, 0.4), zoom=1.0):
     s = max(w / iw, h / ih) * zoom
     cw, ch = w / s, h / s
     fx, fy = focus[0] * iw, focus[1] * ih
-    x0 = min(max(fx - cw / 2, 0), iw - cw); y0 = min(max(fy - ch / 2, 0), ih - ch)
+    cw, ch = min(cw, iw), min(ch, ih)
+    x0 = max(0, min(max(fx - cw / 2, 0), iw - cw)); y0 = max(0, min(max(fy - ch / 2, 0), ih - ch))
     return img.resize((w, h), Image.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch))
 
 
@@ -460,7 +461,168 @@ def hl_boxes(s, fname, size, x, y, maxw, fill, lh):
     return out, y
 
 
-LAYOUT_FN = {"split": L_split, "polaroid": L_polaroid, "newspaper": L_newspaper, "spotlight": L_spotlight, "band": L_band}
+def L_fullbleed(s, pal, photos):
+    path, foc = photos[0]; src = grade(load(path), 1.15, 1.12)
+    shade = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shade.putalpha(alpha_grad(W, H, 0, 245, 2.2)); dk = Image.new("RGBA", (W, H), (8, 8, 10, 255)); dk.putalpha(shade.getchannel("A"))
+    top = Image.new("RGBA", (W, 300), (0, 0, 0, 255)); top.putalpha(alpha_grad(W, 300, 170, 0, 1.0))
+    def bg(t):
+        im = cover(src, W, H, (foc[0], foc[1] + 0.05), 1.05 + 0.07 * (t / DUR)).convert("RGBA")
+        im.alpha_composite(dk); im.alpha_composite(top, (0, 0)); return im
+    E = [(place(logo(78, chip=(255, 255, 255, 235)), 44, 50), 0.1, "fade")]
+    im, d = layer(); f = F("mb", 36); txt = s["kicker"] + "  |  " + s["time"]; tw = f.getlength(txt)
+    d.rectangle((W - tw - 90, 60, W - 40, 122), fill=pal["acc"]); d.text((W - 65, 104), txt, font=f, fill=WHITE, anchor="rs")
+    E.append((im, 0.3, "slideR"))
+    size = fit(s["headline"], "mxb", 104, 960, 3, 60)
+    hrows = len(wrap(s["headline"], F("mxb", size), 960))
+    f2 = F("mm", 40)
+    need = hrows * size * 1.12 + 30 + (len(wrap(s["claim"], f2, 880)) + len(wrap(s["fact"], f2, 880))) * 50 + 44
+    y = H - 110 - need
+    rows, y = text_rows(s["headline"], "mxb", size, 60, y, WHITE, pal["acc"], 960, lh=1.12)
+    for i, r in enumerate(rows): E.append((r, 0.9 + 0.3 * i, "rise"))
+    y += 30
+    for j, (kind, txt) in enumerate((("x", s["claim"]), ("v", s["fact"]))):
+        im, d = layer(); icon(kind, d, 90, int(y) + 30, 28)
+        rr, ye = text_rows(txt, "mm", 40, 140, y, (235, 235, 235) if kind == "x" else (200, 255, 205), WHITE, 880, lh=1.25)
+        for r in rr: im.alpha_composite(r)
+        E.append((im, 2.6 + j, "slide")); y = ye + 22
+    st = stamp(s["verdict"], 100, angle=-10); E.append((place(st, W - st.width - 50, 300), 4.6, "stamp"))
+    return bg, E, y
+
+
+def L_magazine(s, pal, photos):
+    path, foc = photos[0]; src = grade(load(path))
+    base = Image.new("RGBA", (W, H), (248, 246, 240, 255)); d0 = ImageDraw.Draw(base)
+    d0.rectangle((0, 0, 150, H), fill=pal["deep"])
+    PX, PW, PH = 150, W - 150, 1000
+    vt = Image.new("RGBA", (1000, 150), (0, 0, 0, 0)); dv = ImageDraw.Draw(vt)
+    dv.text((40, 112), (s["kicker"] + "  •  " + s["time"]), font=F("mxb", 64), fill=pal["acc"], anchor="ls")
+    base.alpha_composite(vt.rotate(90, expand=True), (0, 300))
+    def bg(t):
+        im = base.copy()
+        im.paste(cover(src, PW, PH, foc, 1.0 + 0.07 * (t / DUR)), (PX, 0))
+        ImageDraw.Draw(im).rectangle((PX, PH, W, PH + 14), fill=pal["acc"])
+        return im
+    E = [(place(logo(74, chip=(255, 255, 255, 240)), W - logo(74, chip=(1, 1, 1, 1)).width - 40, 40), 0.1, "fade")]
+    size = fit(s["headline"], "mxb", 88, 850, 3, 56)
+    rows, y = text_rows(s["headline"], "mxb", size, 200, PH + 50, INK, pal["acc"] if pal["acc"] != (255, 179, 0) else RED, 850, lh=1.15)
+    for i, r in enumerate(rows): E.append((r, 0.7 + 0.28 * i, "slide"))
+    y += 24
+    im, d = layer(); d.line((200, y, 360, y), fill=INK, width=5); E.append((im, 1.8, "fade")); y += 30
+    for j, (kind, lab, txt) in enumerate((("x", "दावा", s["claim"]), ("v", "सत्य", s["fact"]))):
+        im, d = layer()
+        d.text((200, y + 40), lab, font=F("mxb", 40), fill=RED if kind == "x" else GRN, anchor="ls")
+        rr, ye = text_rows(txt, "mm", 40, 320, y, INK, INK, 720, lh=1.25)
+        for r in rr: im.alpha_composite(r)
+        E.append((im, 2.6 + j, "rise")); y = ye + 20
+    st = stamp(s["verdict"], 96, angle=8); E.append((place(st, PX + 40, PH - st.height - 40), 4.6, "stamp"))
+    return bg, E, y
+
+
+def L_tiles(s, pal, photos):
+    path, foc = photos[0]; src = grade(load(path))
+    base = Image.new("RGBA", (W, H), pal["deep"] + (255,))
+    G = 20; TW = (W - 3 * G) // 2
+    def bg(t):
+        im = base.copy()
+        z = 1.0 + 0.06 * (t / DUR)
+        im.paste(cover(src, W - 2 * G, 760, foc, z), (G, 200))
+        return im
+    E = [(place(logo(76, chip=(255, 255, 255, 235)), G + 10, 60), 0.1, "fade")]
+    im, d = layer(); d.text((W - 40, 112), s["time"], font=F("mb", 40), fill=WHITE, anchor="rs"); E.append((im, 0.2, "fade"))
+    y = 200 + 760 + G
+    size = fit(s["headline"], "mxb", 76, W - 2 * G - 80, 3, 52)
+    hr = len(wrap(s["headline"], F("mxb", size), W - 2 * G - 80)); hh = int(hr * size * 1.18 + 60)
+    im, d = layer(); d.rounded_rectangle((G, y, W - G, y + hh), radius=22, fill=WHITE)
+    rr, _ = text_rows(s["headline"], "mxb", size, G + 40, y + 28, INK, RED, W - 2 * G - 80, lh=1.18)
+    for r in rr: im.alpha_composite(r)
+    E.append((im, 0.8, "pop")); y += hh + G
+    th = 0
+    tiles = []
+    for kind, lab, txt, fill in (("x", "दावा", s["claim"], (150, 28, 28, 255)), ("v", "सत्य", s["fact"], (16, 110, 40, 255))):
+        rows = wrap(txt, F("mm", 38), TW - 60); tiles.append((kind, lab, rows, fill)); th = max(th, int(110 + len(rows) * 38 * 1.25 + 30))
+    for j, (kind, lab, rows, fill) in enumerate(tiles):
+        x = G + j * (TW + G); im, d = layer()
+        d.rounded_rectangle((x, y, x + TW, y + th), radius=22, fill=fill); icon(kind, d, x + 54, y + 56, 28)
+        d.text((x + 100, y + 72), lab, font=F("mxb", 42), fill=WHITE, anchor="ls"); yy = y + 110
+        for row in rows:
+            d.text((x + 30, yy + 38), " ".join(t for t, _ in row), font=F("mm", 38), fill=WHITE, anchor="ls"); yy += 38 * 1.25
+        E.append((im, 2.4 + j * 0.9, "pop"))
+    y += th
+    st = stamp(s["verdict"], 100, angle=-8); E.append((place(st, W - st.width - 50, 230), 4.4, "stamp"))
+    return bg, E, y
+
+
+def L_tv(s, pal, photos):
+    path, foc = photos[0]; src = grade(load(path))
+    base = vgrad(W, H, (30, 30, 36), (8, 8, 10)).convert("RGBA")
+    SX, SY, SW, SH = 40, 380, W - 80, 760
+    def bg(t):
+        im = base.copy(); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((SX - 16, SY - 16, SX + SW + 16, SY + SH + 16), radius=30, fill=(50, 50, 56))
+        im.paste(cover(src, SW, SH, foc, 1.0 + 0.08 * (t / DUR)), (SX, SY))
+        # lower third
+        d.rectangle((SX, SY + SH - 120, SX + SW, SY + SH - 50), fill=pal["acc"])
+        d.text((SX + 30, SY + SH - 70), s["kicker"], font=F("mxb", 44), fill=WHITE, anchor="ls")
+        d.rectangle((SX, SY + SH - 50, SX + SW, SY + SH), fill=(250, 250, 250))
+        tick = "  •  ".join([s["claim"], s["fact"]] * 3)
+        f = F("mm", 32); off = (t * 160) % (f.getlength(s["claim"] + "  •  " + s["fact"] + "  •  "))
+        d.text((SX + 20 - off, SY + SH - 14), tick, font=f, fill=INK, anchor="ls")
+        if int(t * 2) % 2 == 0: d.ellipse((SX + SW - 60, SY + 30, SX + SW - 30, SY + 60), fill=RED)
+        return im
+    E = [(place(logo(80, chip=(255, 255, 255, 235)), (W - logo(80, chip=(1, 1, 1, 1)).width) // 2, 50), 0.1, "fade")]
+    im, d = layer(); d.text((W / 2, 300), "फॅक्ट चेक  •  " + s["time"], font=F("mb", 42), fill=pal["acc"], anchor="ms"); E.append((im, 0.3, "fade"))
+    y = SY + SH + 60
+    size = fit(s["headline"], "mxb", 86, 960, 3, 56)
+    rows, y = text_rows(s["headline"], "mxb", size, 0, y, WHITE, pal["acc"], 960, align="c", cx=W / 2, lh=1.18)
+    for i, r in enumerate(rows): E.append((r, 0.8 + 0.3 * i, "slam"))
+    y += 30
+    f = F("mb", 42); frow = wrap(s["fact"], f, 860); ph = int(len(frow) * 42 * 1.3 + 50)
+    im, d = layer(); d.rounded_rectangle((70, y, W - 70, y + ph), radius=24, fill=GRN)
+    yy = y + 25
+    for row in frow:
+        d.text((W / 2, yy + 42), " ".join(t for t, _ in row), font=f, fill=WHITE, anchor="ms"); yy += 42 * 1.3
+    E.append((im, 2.8, "wipe")); y += ph
+    st = stamp(s["verdict"], 96, angle=-12); E.append((place(st, W - st.width - 70, SY + 40), 4.5, "stamp"))
+    return bg, E, y
+
+
+def L_torn(s, pal, photos):
+    path, foc = photos[0]; src = grade(load(path))
+    rng = np.random.default_rng(11)
+    PH = 1050
+    edge = [(0, PH)]
+    x = 0
+    while x < W:
+        x += rng.integers(18, 40); edge.append((min(x, W), PH + int(rng.integers(-28, 28))))
+    paper = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dp = ImageDraw.Draw(paper)
+    dp.polygon(edge + [(W, H), (0, H)], fill=(252, 250, 244, 255))
+    shp = paper.filter(ImageFilter.GaussianBlur(10)); shp = Image.merge("RGBA", [*Image.new("RGB", (W, H), (0, 0, 0)).split(), shp.getchannel("A").point(lambda v: v * 120 // 255)])
+    def bg(t):
+        im = cover(src, W, PH + 60, foc, 1.0 + 0.07 * (t / DUR)).convert("RGBA")
+        full = Image.new("RGBA", (W, H), pal["deep"] + (255,)); full.alpha_composite(im, (0, 0))
+        full.alpha_composite(shp, (0, -12)); full.alpha_composite(paper); return full
+    E = [(place(logo(76, chip=(255, 255, 255, 235)), 44, 50), 0.1, "fade")]
+    im, d = layer(); f = F("mxb", 40); tw = f.getlength(s["kicker"])
+    d.rectangle((60, PH - 120, 60 + tw + 50, PH - 52), fill=RED); d.text((85, PH - 70), s["kicker"], font=f, fill=WHITE, anchor="ls")
+    E.append((im, 0.5, "slide"))
+    size = fit(s["headline"], "mxb", 88, 960, 3, 56)
+    rows, y = text_rows(s["headline"], "mxb", size, 60, PH + 60, INK, pal["acc"] if pal["acc"] != (255, 179, 0) else RED, 960, lh=1.15)
+    for i, r in enumerate(rows): E.append((r, 0.9 + 0.28 * i, "drop"))
+    y += 30
+    for j, (kind, lab, txt) in enumerate((("x", "दावा", s["claim"]), ("v", "सत्य", s["fact"]))):
+        im, d = layer(); col = RED if kind == "x" else GRN
+        d.rectangle((60, y, 72, y + 40 + len(wrap(txt, F("mm", 40), 900)) * 50), fill=col)
+        d.text((95, y + 36), lab, font=F("mxb", 36), fill=col, anchor="ls")
+        rr, ye = text_rows(txt, "mm", 40, 95, y + 44, INK, INK, 900, lh=1.25)
+        for r in rr: im.alpha_composite(r)
+        E.append((im, 2.6 + j, "slide")); y = ye + 24
+    st = stamp(s["verdict"], 100, angle=12); E.append((place(st, W - st.width - 50, 260), 4.6, "stamp"))
+    return bg, E, y
+
+
+LAYOUT_FN = {"split": L_split, "polaroid": L_polaroid, "newspaper": L_newspaper, "spotlight": L_spotlight, "band": L_band,
+             "fullbleed": L_fullbleed, "magazine": L_magazine, "tiles": L_tiles, "tv": L_tv, "torn": L_torn}
 
 
 # ---------------------------------------------------------------- animation
