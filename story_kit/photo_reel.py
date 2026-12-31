@@ -183,19 +183,20 @@ def icon(kind, d, cx, cy, r):
 
 
 def stamp(text, size=92, col=RED, angle=-12):
+    """Solid red verdict stamp with white text and border: readable on any background."""
     f = F("mxb", size)
     tw = f.getlength(text); pw, ph = int(tw + 90), int(size * 1.7)
     im = Image.new("RGBA", (pw, ph), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((6, 6, pw - 6, ph - 6), radius=18, outline=col + (235,), width=10)
-    d.rounded_rectangle((20, 20, pw - 20, ph - 20), radius=12, outline=col + (200,), width=4)
-    d.text((pw / 2, ph / 2 + size * 0.08), text, font=f, fill=col + (235,), anchor="mm")
+    d.rounded_rectangle((6, 6, pw - 6, ph - 6), radius=18, fill=(205, 0, 0, 245), outline=(255, 255, 255, 255), width=8)
+    d.rounded_rectangle((20, 20, pw - 20, ph - 20), radius=12, outline=(255, 255, 255, 210), width=3)
+    d.text((pw / 2, ph / 2 + size * 0.08), text, font=f, fill=(255, 255, 255, 255), anchor="mm")
     # worn ink texture
     rng = np.random.default_rng(7); a = np.asarray(im.getchannel("A")).astype(float)
     a *= (rng.random(a.shape) > 0.06); im.putalpha(Image.fromarray(a.astype(np.uint8)))
     return im.rotate(angle, expand=True, resample=Image.BICUBIC)
 
 
-def stamp_on(s, claim_layer, t0, size=64, angle=-10, side="corner"):
+def stamp_on(s, claim_layer, t0, size=80, angle=-10, side="corner"):
     """Verdict stamp straddling the bottom-right corner of the CLAIM element, never on the defended person's face."""
     st = stamp(s["verdict"], size, angle=angle)
     bb = claim_layer.getbbox() or (0, 0, W, H // 2)
@@ -232,12 +233,12 @@ def claim_fact_block(x, y, w, s, pal, dark=True, fname="mb", size=44, gap=26):
     for kind, label, txt in (("x", s["_cl"], s["claim"]), ("v", s["_fl"], s["fact"])):
         f = F(fname, size); rows = wrap(txt, f, w - 170)
         ch = int(80 + len(rows) * size * 1.25 + 20)
-        fill = (255, 255, 255, 235) if not dark else ((60, 16, 16, 225) if kind == "x" else (12, 52, 24, 225))
+        fill = (255, 255, 255, 235) if not dark else ((150, 0, 0, 240) if kind == "x" else (0, 105, 40, 240))
         im, d = layer()
         im.alpha_composite(card(w, ch, fill, outline=(RED if kind == "x" else GRN) + (255,)), (x, int(y)))
         icon(kind, d, x + 62, int(y) + 62, 34)
         tc = WHITE if dark else INK
-        d.text((x + 120, int(y) + 58), label, font=F("mxb", fitw(label, "mxb", 40, w - 140)), fill=(RED if kind == "x" else GRN) if not dark else (255, 200, 190) if kind == "x" else (190, 255, 200), anchor="ls")
+        d.text((x + 120, int(y) + 58), label, font=F("mxb", fitw(label, "mxb", 40, w - 140)), fill=(RED if kind == "x" else GRN) if not dark else YEL, anchor="ls")
         yy = y + 74
         for row in rows:
             d.text((x + 120, yy + size), " ".join(t for t, _ in row), font=f, fill=tc, anchor="ls"); yy += size * 1.25
@@ -283,11 +284,11 @@ def L_split(s, pal, photos):
     im, d = layer(); f = F("mb", 36); tw = f.getlength(s["kicker"])
     d.rounded_rectangle((70, y, 70 + tw + 50, y + 62), radius=31, fill=pal["acc"]); d.text((95, y + 44), s["kicker"], font=f, fill=WHITE, anchor="ls")
     E.append((im, 0.6, "slide")); y += 90
-    size = fit(s["headline"], "mxb", 96, 940, 3, 60)
+    size = fit(s["headline"], "mxb", 80, 940, 3, 56)
     rows, y = text_rows(s["headline"], "mxb", size, 70, y, WHITE, pal["acc"], 940, lh=1.18)
     for i, r in enumerate(rows): E.append((r, 1.0 + 0.3 * i, "slam"))
     y += 30
-    cards, y = claim_fact_block(70, y, 940, s, pal, dark=True, size=42)
+    cards, y = claim_fact_block(70, y, 940, s, pal, dark=True, size=46)
     E.append((cards[0], 2.4, "slide")); E.append((cards[1], 4.8, "slideR"))
     E.append(stamp_on(s, cards[0], 6.2))
     return bg, E, y
@@ -315,11 +316,11 @@ def L_polaroid(s, pal, photos):
     E = []
     E.append((place(logo(80, chip=(255, 255, 255, 230)), 40, 50), 0.1, "fade"))
     im, d = layer(); d.text((W - 50, 108), s["time"], font=F("mb", 40), fill=WHITE, anchor="rs"); E.append((im, 0.2, "fade"))
-    size = fit(s["headline"], "mxb", 84, 900, 3, 56)
+    size = fit(s["headline"], "mxb", 70, 900, 3, 52)
     rows, _ = text_rows(s["headline"], "mxb", size, 0, 190, INK, RED, 900, align="c", cx=W / 2, lh=1.3, hlbox=((255, 255, 255, 240), 18))
     for i, r in enumerate(rows): E.append((r, 0.5 + 0.28 * i, "drop"))
     y = py + sh0.height + 10
-    cards, y = claim_fact_block(70, y, 940, s, pal, dark=True, size=40, gap=20)
+    cards, y = claim_fact_block(70, y, 940, s, pal, dark=True, size=44, gap=18)
     E.append((cards[0], 2.4, "rise")); E.append((cards[1], 4.8, "rise"))
     E.append(stamp_on(s, cards[0], 6.2, angle=10))
     return bg, E, y
@@ -726,102 +727,194 @@ def render(bg, E, t):
     return im
 
 
-INTRO = 1.6  # seconds of full-screen hook before the layout
+INTRO = 1.6       # full-screen hook
+CTX = 3.2         # "काय प्रकरण?" scene
+LAYOUT_T0 = 1.9   # layout-local time at which the layout appears (titles already in place)
+LAYOUT_LEN = 6.6
+END = 1.8         # angry punch-line end card
+YEL = (255, 214, 0)
+
+
+def stroke_rows(txt, fname, size, cx, y, maxw, col=WHITE, hl=YEL, stroke=7, lh=1.14, hlbox=None, align="c", x0=90):
+    """Rows of heavy text with a black outline; *highlighted* words in hl colour (or on a hlbox block)."""
+    f = F(fname, size); sp = f.getlength(" "); out = []
+    for row in wrap(txt, f, maxw):
+        im, d = layer()
+        rw = sum(f.getlength(t) for t, _ in row) + sp * (len(row) - 1)
+        xx = cx - rw / 2 if align == "c" else x0
+        if hlbox:
+            seg = None; x2 = xx
+            for t, on in row:
+                w = f.getlength(t)
+                if on: seg = [seg[0] if seg else x2 - 14, x2 + w + 14]
+                elif seg: d.rectangle((seg[0], y + size * 0.08, seg[1], y + size * lh), fill=hlbox); seg = None
+                x2 += w + sp
+            if seg: d.rectangle((seg[0], y + size * 0.08, seg[1], y + size * lh), fill=hlbox)
+        for t, on in row:
+            fill = (INK if hlbox else hl) if on else col
+            d.text((xx, y + size), t, font=f, fill=fill, anchor="ls",
+                   stroke_width=0 if (on and hlbox) else stroke, stroke_fill=(0, 0, 0))
+            xx += f.getlength(t) + sp
+        out.append(im); y += size * lh
+    return out, y
+
+
+def hazard(w, h, phase=0):
+    im = Image.new("RGBA", (w, h), YEL + (255,)); d = ImageDraw.Draw(im)
+    for x in range(-h * 2 + int(phase) % 80, w + h, 80):
+        d.polygon([(x, h), (x + 40, h), (x + 40 + h, 0), (x + h, 0)], fill=(15, 15, 15, 255))
+    return im
+
+
+def shake(t, t0, amp=16, dur=0.35):
+    if t < t0 or t > t0 + dur: return 0, 0
+    k = 1 - (t - t0) / dur
+    return int(math.sin(t * 90) * amp * k), int(math.cos(t * 70) * amp * 0.6 * k)
+
+
+def red_grade(img):
+    """Hard, angry colour grade (no change to the face itself): contrast up, red-black toning."""
+    g = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(0.55)).enhance(1.35)
+    tint = Image.new("RGB", g.size, (150, 10, 10))
+    return Image.blend(g, ImageChops_multiply(g, tint), 0.45)
+
+
+def ImageChops_multiply(a, b):
+    from PIL import ImageChops
+    return ImageChops.multiply(a, b)
 
 
 def make_intro(s, pal, photos):
-    """Hook opener: full-screen photo of whoever made the claim (or the main photo) with the headline
-    already readable on frame 0, so the first thing a viewer sees is the hook."""
+    """Hook opener: full-screen, red-graded face of whoever made the claim, huge outlined headline
+    readable on frame 0, hazard-tape kicker, camera shake and punch-in."""
     path, foc = photos[1] if len(photos) > 1 else photos[0]
-    src = grade(load(path), 1.15, 1.15)
-    shade = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    a = np.clip(np.linspace(-0.25, 1.15, H), 0, 1) ** 1.3 * 235
-    shade.putalpha(Image.fromarray(np.repeat(a[:, None], W, 1).astype(np.uint8), "L"))
-    dk = Image.new("RGBA", (W, H), (6, 6, 10, 255)); dk.putalpha(shade.getchannel("A"))
-    size = fit(s["headline"], "mxb", 118, 960, 4, 70)
-    rows = wrap(s["headline"], F("mxb", size), 960)
-    hh = len(rows) * size * 1.16
-    y0 = H - 330 - hh
-    head, _ = text_rows(s["headline"], "mxb", size, 0, y0, WHITE, pal["acc"], 960, align="c", cx=W / 2, lh=1.16)
+    src = red_grade(load(path))
+    vig = Image.new("L", (W, H), 0)
+    yy, xx = np.mgrid[0:H, 0:W]
+    r = np.sqrt(((xx - W / 2) / W) ** 2 + ((yy - H * 0.38) / H) ** 2)
+    vig = Image.fromarray(np.clip((r - 0.25) * 600, 0, 230).astype(np.uint8), "L")
+    vg = Image.new("RGBA", (W, H), (0, 0, 0, 255)); vg.putalpha(vig)
+    bot = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    a = np.clip(np.linspace(-0.6, 1.0, H), 0, 1) ** 1.2 * 245
+    bot.putalpha(Image.fromarray(np.repeat(a[:, None], W, 1).astype(np.uint8), "L"))
+    bk = Image.new("RGBA", (W, H), (0, 0, 0, 255)); bk.putalpha(bot.getchannel("A"))
+    size = fit(s["headline"], "mxb", 132, 980, 4, 76)
+    nrows = len(wrap(s["headline"], F("mxb", size), 980))
+    y0 = H - 300 - nrows * size * 1.14
+    head, _ = stroke_rows(s["headline"], "mxb", size, W / 2, y0, 980, hlbox=YEL)
     hl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for r in head: hl.alpha_composite(r)
-    kick = None
+    for rr in head: hl.alpha_composite(rr)
+    tape = None
     if s.get("kicker"):
-        kick, d = layer(); f = F("mb", 40); tw = f.getlength(s["kicker"])
-        d.rounded_rectangle((W / 2 - tw / 2 - 28, y0 - 100, W / 2 + tw / 2 + 28, y0 - 30), radius=35, fill=pal["acc"])
-        d.text((W / 2, y0 - 50), s["kicker"], font=f, fill=WHITE, anchor="ms")
+        f = F("mxb", 46); tw = int(f.getlength(s["kicker"])) + 80
+        tape = Image.new("RGBA", (tw, 84), (200, 0, 0, 255)); dt = ImageDraw.Draw(tape)
+        dt.text((tw / 2, 60), s["kicker"], font=f, fill=WHITE, anchor="ms")
+        tape = tape.rotate(-3, expand=True, resample=Image.BICUBIC)
     lg = logo(80, dark=True)
 
     def frame(t):
-        im = cover(src, W, H, (foc[0], foc[1] + 0.06), 1.18 - 0.08 * eo(t / INTRO)).convert("RGBA")
-        im.alpha_composite(dk)
-        sc = 1.08 - 0.08 * eo(t / 0.35)          # tiny punch-in, but fully readable from frame 0
-        o = transform(hl, 1.0, scale=sc)
+        im = cover(src, W, H, (foc[0], foc[1] + 0.06), 1.22 - 0.10 * eo(t / INTRO)).convert("RGBA")
+        im.alpha_composite(vg); im.alpha_composite(bk)
+        dx, dy = shake(t, 0.0, 14, 0.45)
+        sc = 1.10 - 0.10 * eo(t / 0.3)
+        o = transform(hl, 1.0, dx=dx, dy=dy, scale=sc)
         if o is not None: im.alpha_composite(o)
-        if kick is not None: im.alpha_composite(kick)
+        if tape is not None: im.alpha_composite(tape, (int(W / 2 - tape.width / 2), int(y0 - tape.height - 30)))
         im.alpha_composite(lg, (44, 50))
         return im
     return frame
 
 
-def with_intro(intro, bg, E):
-    """Layout starts after INTRO with its title elements already in place; claim, fact and stamp keep their timing."""
-    E2 = [(lay, (-10 if (t0 < 2.0 and fx != "strike") else t0), fx) for lay, t0, fx in E]
-    return intro, bg, E2
-
-
-CTX = 3.2       # seconds for the "काय प्रकरण?" context scene
-LAYOUT_T0 = 1.9 # layout-local time at which the layout appears (titles already in place)
-LAYOUT_LEN = 6.6
-
-
 def make_context(s, pal, photos):
-    """Scene 2: what is this about? One or two plain sentences naming the exact thing (book, order, statement)."""
+    """Scene 2: what is this about? Big outlined text, yellow-blocked key words, hazard tape."""
     path, foc = photos[0]
-    back = grade(cover(load(path), W, H, foc, 1.1), 0.7, 1.0, 0.5).filter(ImageFilter.GaussianBlur(12)).convert("RGBA")
-    back.alpha_composite(Image.new("RGBA", (W, H), pal["deep"] + (150,)))
-    size = fit(s["context"], "mb", 66, 900, 6, 46)
-    rows, _ = text_rows(s["context"], "mb", size, 90, 0, WHITE, pal["acc"], 900, lh=1.3)
-    th = len(rows) * size * 1.3
-    y0 = (H - th) / 2 + 40
-    rows, _ = text_rows(s["context"], "mb", size, 90, y0, WHITE, pal["acc"], 900, lh=1.3)
-    head, d = layer(); f = F("mxb", 54); tw = f.getlength("काय प्रकरण?")
-    d.rounded_rectangle((90, y0 - 140, 90 + tw + 60, y0 - 50), radius=20, fill=pal["acc"])
-    d.text((120, y0 - 72), "काय प्रकरण?", font=f, fill=WHITE, anchor="ls")
+    back = red_grade(cover(load(path), W, H, foc, 1.1)).filter(ImageFilter.GaussianBlur(10)).convert("RGBA")
+    back.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, 165)))
+    size = fit(s["context"], "mxb", 72, 900, 7, 48)
+    n = len(wrap(s["context"], F("mxb", size), 900))
+    y0 = (H - n * size * 1.22) / 2 + 60
+    rows, _ = stroke_rows(s["context"], "mxb", size, W / 2, y0, 900, hlbox=YEL, stroke=5, lh=1.22, align="l", x0=90)
+    head, d = layer(); f = F("mxb", 64); tw = f.getlength("काय प्रकरण?")
+    d.rectangle((70, y0 - 150, 70 + tw + 60, y0 - 50), fill=(200, 0, 0))
+    d.text((100, y0 - 72), "काय प्रकरण?", font=f, fill=WHITE, anchor="ls")
     lg = logo(80, dark=True)
 
     def frame(t):
-        im = back.copy(); im.alpha_composite(lg, (44, 50))
-        o = transform(head, min(1, t / 0.2), dx=-50 * (1 - eo(t / 0.3)))
+        im = back.copy()
+        im.alpha_composite(hazard(W, 46, t * 160), (0, 150)); im.alpha_composite(hazard(W, 46, -t * 160), (0, H - 230))
+        im.alpha_composite(lg, (44, 50))
+        o = transform(head, min(1, t / 0.15), dx=-80 * (1 - eo(t / 0.25)))
         if o is not None: im.alpha_composite(o)
         for i, r in enumerate(rows):
-            q = (t - 0.15 - 0.12 * i) / 0.3
+            q = (t - 0.12 - 0.10 * i) / 0.22
             if q <= 0: continue
-            o = transform(r, min(1, q * 1.5), dy=30 * (1 - eo(q)))
+            o = transform(r, min(1, q * 2), scale=1.25 - 0.25 * eob(q))
             if o is not None: im.alpha_composite(o)
         return im
     return frame
 
 
-def _wipe(prev, frame, p):
+def make_end(s, pal, photos):
+    """Final angry punch line (s["punch"]) on a red end card."""
+    path, foc = photos[1] if len(photos) > 1 else photos[0]
+    back = red_grade(cover(load(path), W, H, foc, 1.25)).convert("RGBA")
+    back.alpha_composite(Image.new("RGBA", (W, H), (120, 0, 0, 190)))
+    size = fit(s["punch"], "mxb", 128, 960, 4, 70)
+    n = len(wrap(s["punch"], F("mxb", size), 960))
+    y0 = (H - n * size * 1.16) / 2
+    rows, _ = stroke_rows(s["punch"], "mxb", size, W / 2, y0, 960, col=WHITE, hl=YEL, stroke=8, lh=1.16)
+    txt = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for r in rows: txt.alpha_composite(r)
+    lg = logo(96, dark=True)
+
+    def frame(t):
+        im = back.copy()
+        im.alpha_composite(hazard(W, 50, t * 200), (0, 140)); im.alpha_composite(hazard(W, 50, -t * 200), (0, H - 260))
+        dx, dy = shake(t, 0.05, 22, 0.4)
+        o = transform(txt, min(1, t / 0.08), dx=dx, dy=dy, scale=1.5 - 0.5 * eob(t / 0.3))
+        if o is not None: im.alpha_composite(o)
+        im.alpha_composite(lg, (int(W / 2 - lg.width / 2), H - 200))
+        return im
+    return frame
+
+
+def with_intro(intro, bg, E):
+    """Layout starts with its title elements already in place; claim, fact and stamp keep their timing."""
+    E2 = [(lay, (-10 if (t0 < 2.0 and fx != "strike") else t0), fx) for lay, t0, fx in E]
+    return intro, bg, E2
+
+
+def _wipe(prev, frame, p, col=(200, 0, 0)):
     x = int(W * eo(p))
     out = prev.copy(); out.paste(frame.crop((0, 0, x, H)), (0, 0))
-    ImageDraw.Draw(out).rectangle((x - 18, 0, x + 6, H), fill=(232, 112, 10))
+    ImageDraw.Draw(out).rectangle((x - 26, 0, x + 6, H), fill=col)
     return out
 
 
-def render_full(intro, ctx, bg, E, t):
-    """0..INTRO hook, then context scene (if any), then the layout with claim, fact and stamp."""
+STAMP_T = 6.2
+
+
+def render_full(intro, ctx, end, bg, E, t):
+    """hook -> काय प्रकरण? -> layout (claim, fact, stamp with shake and flash) -> punch end card."""
     if t < INTRO:
         return intro(t)
     c_len = CTX if ctx else 0
     if ctx and t < INTRO + c_len:
-        fr = ctx(t - INTRO)
-        p = (t - INTRO) / 0.3
+        fr = ctx(t - INTRO); p = (t - INTRO) / 0.22
         return _wipe(intro(INTRO), fr, p) if p < 1 else fr
     start = INTRO + c_len
-    frame = render(bg, E, t - start + LAYOUT_T0)
-    p = (t - start) / 0.3
+    lay_end = start + LAYOUT_LEN
+    if end is not None and t >= lay_end:
+        fr = end(t - lay_end); p = (t - lay_end) / 0.18
+        return _wipe(render(bg, E, lay_end - start + LAYOUT_T0), fr, p, YEL) if p < 1 else fr
+    tl = t - start + LAYOUT_T0
+    frame = render(bg, E, tl)
+    dx, dy = shake(tl, STAMP_T, 18, 0.35)
+    if dx or dy:
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 255)); sh.alpha_composite(frame, (dx, dy)); frame = sh
+    if STAMP_T <= tl < STAMP_T + 0.1:
+        frame = Image.blend(frame, Image.new("RGBA", (W, H), (255, 255, 255, 255)), 0.35)
+    p = (t - start) / 0.22
     if p < 1:
         prev = ctx(c_len) if ctx else intro(INTRO)
         return _wipe(prev, frame, p)
@@ -877,8 +970,10 @@ def main():
     bg, E, yend = LAYOUT_FN[name](s, pal, photos)
     intro, bg, E = with_intro(make_intro(s, pal, photos), bg, E)
     ctx = make_context(s, pal, photos) if s.get("context") else None
+    end = make_end(s, pal, photos) if s.get("punch") else None
     global DUR
-    DUR = round(INTRO + (CTX if ctx else 0) + LAYOUT_LEN, 2)
+    DUR = round(INTRO + (CTX if ctx else 0) + LAYOUT_LEN + (END if end else 0), 2)
+    cover_t = INTRO + (CTX if ctx else 0) + LAYOUT_LEN - 0.2   # grid cover = the layout, so the grid stays varied
     if yend > 1860: raise SystemExit(f"TEXT OVERFLOW ({name}, y={int(yend)}): shorten claim/fact/headline")
     tmp = a.mp4 + ".tmp.mp4"
     if a.no_music:
@@ -893,13 +988,14 @@ def main():
                "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
                "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", tmp]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    last = None
+    coverimg = None
     for f in range(int(FPS * DUR)):
-        last = render_full(intro, ctx, bg, E, f / FPS).convert("RGB"); p.stdin.write(last.tobytes())
+        fr = render_full(intro, ctx, end, bg, E, f / FPS).convert("RGB"); p.stdin.write(fr.tobytes())
+        if coverimg is None and f / FPS >= cover_t: coverimg = fr
     p.stdin.close()
     if p.wait(): raise SystemExit("ffmpeg failed")
     os.replace(tmp, a.mp4)
-    last.save(a.jpg, quality=93)
+    (coverimg or fr).save(a.jpg, quality=93)
     print(f"LAYOUT={name}\nPALETTE={pal_i}\nok")
 
 
