@@ -1,0 +1,577 @@
+"""Photo-led 10 s reel (1080x1920 MP4 + JPG cover) with rotating layouts.
+
+usage:
+  python3 photo_reel.py reel.json out.mp4 out.jpg [--layout NAME|auto] [--music file.mp3]
+
+reel.json:
+  {"time": "दुपारी 2", "kicker": "दावा विरुद्ध सत्य",
+   "headline": "text with *highlight* words",
+   "claim": "who said what, max ~14 words",      # shown with a red cross
+   "fact":  "what the record shows, max ~16 words", # shown with a green tick
+   "verdict": "निराधार",                           # 1 to 2 word stamp
+   "photos": ["assets/people/sanjay-raut/raut_01.jpg", "assets/people/<bjp-leader>/x.jpg"]}
+photos[0] is the main subject (Raut). photos[1] (the person who made the claim) is optional.
+Face focus points live in assets/people/people.json ({"file": [fx, fy]}, 0..1); centre is used if missing.
+
+--layout auto picks the layout used least recently across media/scam/*/manifest.json ("layout" key)
+and prints LAYOUT=<name> and PALETTE=<n>; store both in the manifest entry.
+"""
+import sys, os, json, glob, math, subprocess, argparse
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps, ImageEnhance
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+W, H, FPS, DUR = 1080, 1920, 30, 10.0
+LAYOUTS = ["split", "polaroid", "newspaper", "spotlight", "band"]
+
+FONTS = {
+    "pr": os.path.join(HERE, "Poppins-400.ttf"), "pm": os.path.join(HERE, "Poppins-500.ttf"),
+    "psb": os.path.join(HERE, "Poppins-600.ttf"), "pxb": os.path.join(HERE, "Poppins-800.ttf"),
+    "mr": os.path.join(ROOT, "assets/fonts/Mukta-Regular.ttf"), "mm": os.path.join(ROOT, "assets/fonts/Mukta-Medium.ttf"),
+    "mb": os.path.join(ROOT, "assets/fonts/Mukta-Bold.ttf"), "mxb": os.path.join(ROOT, "assets/fonts/Mukta-ExtraBold.ttf"),
+}
+_fc = {}
+
+
+def F(name, size):
+    k = (name, size)
+    if k not in _fc:
+        _fc[k] = ImageFont.truetype(FONTS[name], size, layout_engine=ImageFont.Layout.RAQM)
+    return _fc[k]
+
+
+SAF = (232, 112, 10); GRN = (19, 136, 8); RED = (214, 40, 40); WHITE = (255, 255, 255)
+INK = (24, 24, 28); NAVY = (14, 22, 40)
+PALETTES = [  # accent, deep background, second accent
+    {"acc": SAF, "deep": NAVY, "acc2": GRN},
+    {"acc": (255, 153, 51), "deep": (10, 46, 30), "acc2": (255, 214, 102)},
+    {"acc": (240, 90, 40), "deep": (32, 18, 50), "acc2": (90, 200, 120)},
+    {"acc": (255, 179, 0), "deep": (20, 20, 20), "acc2": (46, 160, 67)},
+]
+
+
+# ---------------------------------------------------------------- helpers
+def toks(s):
+    out, on = [], False
+    for t in s.split():
+        if t.startswith("*"): on = True
+        out.append((t.replace("*", ""), on))
+        if t.endswith("*") or t.endswith("*,") or t.endswith("*?"): on = False
+    return out
+
+
+def wrap(s, font, maxw):
+    f = font; rows, cur = [], []
+    for t, on in toks(s):
+        test = " ".join(x for x, _ in cur + [(t, on)])
+        if cur and f.getlength(test) > maxw:
+            rows.append(cur); cur = [(t, on)]
+        else:
+            cur.append((t, on))
+    if cur: rows.append(cur)
+    return rows
+
+
+def fit(s, fname, size, maxw, maxrows, minsize=40):
+    while size > minsize and len(wrap(s, F(fname, size), maxw)) > maxrows:
+        size -= 4
+    return size
+
+
+def layer():
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    return im, ImageDraw.Draw(im)
+
+
+def text_rows(s, fname, size, x, y, col, hl, maxw, align="l", lh=1.25, hlbox=None, cx=None):
+    """One RGBA layer per row. hlbox=(fill, pad) draws a box behind every row."""
+    f = F(fname, size); sp = f.getlength(" "); out = []
+    for row in wrap(s, f, maxw):
+        im, d = layer()
+        rw = sum(f.getlength(t) for t, _ in row) + sp * (len(row) - 1)
+        xx = x if align == "l" else (cx - rw / 2)
+        if hlbox:
+            fill, pad = hlbox
+            d.rounded_rectangle((xx - pad, y + size * 0.05, xx + rw + pad, y + size * lh + 2), radius=10, fill=fill)
+        for t, on in row:
+            d.text((xx, y + size * 1.0), t, font=f, fill=(hl if on else col), anchor="ls")
+            xx += f.getlength(t) + sp
+        out.append(im); y += size * lh
+    return out, y
+
+
+def focus_of(path):
+    try:
+        db = json.load(open(os.path.join(ROOT, "assets/people/people.json")))
+    except Exception:
+        db = {}
+    rel = os.path.relpath(os.path.abspath(path), ROOT)
+    return tuple(db.get(rel, db.get(os.path.basename(path), (0.5, 0.4))))
+
+
+def load(path):
+    return ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+
+
+def cover(img, w, h, focus=(0.5, 0.4), zoom=1.0):
+    """Crop img to w:h around focus, zoom>1 tightens. Returns w x h RGB."""
+    iw, ih = img.size
+    s = max(w / iw, h / ih) * zoom
+    cw, ch = w / s, h / s
+    fx, fy = focus[0] * iw, focus[1] * ih
+    x0 = min(max(fx - cw / 2, 0), iw - cw); y0 = min(max(fy - ch / 2, 0), ih - ch)
+    return img.resize((w, h), Image.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch))
+
+
+def grade(img, sat=1.1, con=1.08, bri=1.0):
+    img = ImageEnhance.Color(img).enhance(sat)
+    img = ImageEnhance.Contrast(img).enhance(con)
+    return ImageEnhance.Brightness(img).enhance(bri)
+
+
+def vgrad(w, h, top, bottom):
+    a = np.linspace(0, 1, h)[:, None, None]
+    c = np.array(top)[None, None, :] * (1 - a) + np.array(bottom)[None, None, :] * a
+    return Image.fromarray(np.repeat(c, w, 1).astype(np.uint8))
+
+
+def alpha_grad(w, h, a0, a1, power=1.0):
+    a = (np.linspace(0, 1, h) ** power)[:, None] * (a1 - a0) + a0
+    return Image.fromarray(np.repeat(a, w, 1).astype(np.uint8), "L")
+
+
+def logo(height=96, chip=None):
+    lg = Image.open(os.path.join(ROOT, "assets/logo.png")).convert("RGBA")
+    lg = lg.resize((int(lg.width * height / lg.height), height), Image.LANCZOS)
+    if not chip: return lg
+    pad = 18
+    im = Image.new("RGBA", (lg.width + 2 * pad, lg.height + 2 * pad), (0, 0, 0, 0))
+    ImageDraw.Draw(im).rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=24, fill=chip)
+    im.alpha_composite(lg, (pad, pad)); return im
+
+
+def icon(kind, d, cx, cy, r):
+    if kind == "x":
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=RED)
+        k = r * 0.45; d.line((cx - k, cy - k, cx + k, cy + k), fill=WHITE, width=max(4, r // 4))
+        d.line((cx - k, cy + k, cx + k, cy - k), fill=WHITE, width=max(4, r // 4))
+    else:
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=GRN)
+        d.line((cx - r * 0.45, cy + r * 0.02, cx - r * 0.1, cy + r * 0.38, cx + r * 0.5, cy - r * 0.35),
+               fill=WHITE, width=max(4, r // 4), joint="curve")
+
+
+def stamp(text, size=92, col=RED, angle=-12):
+    f = F("mxb", size)
+    tw = f.getlength(text); pw, ph = int(tw + 90), int(size * 1.7)
+    im = Image.new("RGBA", (pw, ph), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((6, 6, pw - 6, ph - 6), radius=18, outline=col + (235,), width=10)
+    d.rounded_rectangle((20, 20, pw - 20, ph - 20), radius=12, outline=col + (200,), width=4)
+    d.text((pw / 2, ph / 2 + size * 0.08), text, font=f, fill=col + (235,), anchor="mm")
+    # worn ink texture
+    rng = np.random.default_rng(7); a = np.asarray(im.getchannel("A")).astype(float)
+    a *= (rng.random(a.shape) > 0.06); im.putalpha(Image.fromarray(a.astype(np.uint8)))
+    return im.rotate(angle, expand=True, resample=Image.BICUBIC)
+
+
+def place(img, x, y):
+    im, _ = layer(); im.alpha_composite(img, (int(x), int(y))); return im
+
+
+def shadow(img, blur=22, off=(0, 16), alpha=150):
+    a = img.getchannel("A").point(lambda v: v * alpha // 255)
+    sh = Image.new("RGBA", (img.width + 4 * blur, img.height + 4 * blur), (0, 0, 0, 0))
+    blk = Image.new("RGBA", img.size, (0, 0, 0, 255)); blk.putalpha(a)
+    sh.alpha_composite(blk, (2 * blur, 2 * blur))
+    return sh.filter(ImageFilter.GaussianBlur(blur)), (off[0] - 2 * blur, off[1] - 2 * blur)
+
+
+def card(w, h, fill, radius=28, outline=None):
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(im).rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, fill=fill, outline=outline, width=4 if outline else 0)
+    return im
+
+
+def claim_fact_block(x, y, w, s, pal, dark=True, fname="mb", size=44, gap=26):
+    """Two cards: red cross claim, green tick fact. Returns ([layers], y_end)."""
+    out = []
+    for kind, label, txt in (("x", "दावा", s["claim"]), ("v", "सत्य", s["fact"])):
+        f = F(fname, size); rows = wrap(txt, f, w - 170)
+        ch = int(70 + len(rows) * size * 1.25 + 20)
+        fill = (255, 255, 255, 235) if not dark else ((60, 16, 16, 225) if kind == "x" else (12, 52, 24, 225))
+        im, d = layer()
+        im.alpha_composite(card(w, ch, fill, outline=(RED if kind == "x" else GRN) + (255,)), (x, int(y)))
+        icon(kind, d, x + 62, int(y) + 62, 34)
+        tc = WHITE if dark else INK
+        d.text((x + 120, int(y) + 58), label, font=F("mxb", 34), fill=(RED if kind == "x" else GRN) if not dark else (255, 200, 190) if kind == "x" else (190, 255, 200), anchor="ls")
+        yy = y + 64
+        for row in rows:
+            d.text((x + 120, yy + size), " ".join(t for t, _ in row), font=f, fill=tc, anchor="ls"); yy += size * 1.25
+        out.append(im); y += ch + gap
+    return out, y
+
+
+# ---------------------------------------------------------------- layouts
+# Each returns (bg_fn(t) -> RGBA frame, [(layer, t0, effect)], overflow_y_limit_ok)
+
+def L_split(s, pal, photos):
+    main = photos[0]; two = len(photos) > 1
+    PH = 1010
+    if two:
+        a = grade(cover(load(photos[1][0]), 560, PH + 60, photos[1][1]), 0.8)
+        b = grade(cover(load(main[0]), 560, PH + 60, main[1]))
+    else:
+        src = grade(load(main[0]))
+    deep = pal["deep"]
+    base = Image.new("RGBA", (W, H), deep + (255,))
+    fade = Image.new("RGBA", (W, 420), deep + (255,)); fade.putalpha(alpha_grad(W, 420, 0, 255, 1.4))
+
+    def bg(t):
+        im = base.copy()
+        z = 1.0 + 0.07 * (t / DUR)
+        if two:
+            pa = cover(a, 560, PH, (0.5, 0.45), z); pb = cover(b, 560, PH, (0.5, 0.45), z)
+            im.paste(pa, (0, 0)); im.paste(pb, (520, 0))
+            m = Image.new("L", (W, PH), 0); ImageDraw.Draw(m).polygon([(560, 0), (W, 0), (W, PH), (500, PH)], fill=255)
+            im.paste(pb, (520, 0), m.crop((520, 0, W, PH)))
+            ImageDraw.Draw(im).line((560, 0, 500, PH), fill=pal["acc"], width=10)
+        else:
+            im.paste(cover(src, W, PH, main[1], z), (0, 0))
+        im.alpha_composite(fade, (0, PH - 420))
+        return im
+
+    E = []
+    lg = logo(84, chip=(255, 255, 255, 235)); E.append((place(lg, 40, 48), 0.1, "fade"))
+    if two:
+        im, d = layer(); d.ellipse((470, 380, 610, 520), fill=pal["acc"]); d.text((540, 455), "VS", font=F("pxb", 54), fill=WHITE, anchor="mm")
+        E.append((im, 0.5, "pop"))
+    y = 900
+    im, d = layer(); f = F("mb", 36); tw = f.getlength(s["kicker"])
+    d.rounded_rectangle((70, y, 70 + tw + 50, y + 62), radius=31, fill=pal["acc"]); d.text((95, y + 44), s["kicker"], font=f, fill=WHITE, anchor="ls")
+    E.append((im, 0.6, "slide")); y += 90
+    size = fit(s["headline"], "mxb", 96, 940, 3, 60)
+    rows, y = text_rows(s["headline"], "mxb", size, 70, y, WHITE, pal["acc"], 940, lh=1.18)
+    for i, r in enumerate(rows): E.append((r, 1.0 + 0.3 * i, "slam"))
+    y += 30
+    cards, y = claim_fact_block(70, y, 940, s, pal, dark=True, size=42)
+    E.append((cards[0], 2.6, "slide")); E.append((cards[1], 3.6, "slideR"))
+    st = stamp(s["verdict"], 96); E.append((place(st, W - st.width - 50, 560), 4.8, "stamp"))
+    return bg, E, y
+
+
+def L_polaroid(s, pal, photos):
+    path, foc = photos[0]
+    src = grade(load(path))
+    back = grade(cover(src, W, H, foc, 1.0), 0.6, 1.0, 0.45).filter(ImageFilter.GaussianBlur(28)).convert("RGBA")
+    tint = Image.new("RGBA", (W, H), pal["deep"] + (120,)); back.alpha_composite(tint)
+    PW, PH = 840, 600
+    def frame(t):
+        z = 1.0 + 0.06 * (t / DUR)
+        ph = cover(src, PW, PH, foc, z)
+        pol = Image.new("RGBA", (PW + 60, PH + 170), (250, 248, 242, 255))
+        pol.paste(ph, (30, 30))
+        d = ImageDraw.Draw(pol); d.text((pol.width / 2, PH + 112), s["kicker"], font=F("mb", 46), fill=INK, anchor="mm")
+        return pol.rotate(-4, expand=True, resample=Image.BICUBIC)
+    sh0 = frame(0); shd, off = shadow(sh0, 26, (10, 24), 170)
+    px, py = (W - sh0.width) // 2, 560
+
+    def bg(t):
+        im = back.copy(); im.alpha_composite(shd, (px + off[0], py + off[1])); im.alpha_composite(frame(t), (px, py)); return im
+
+    E = []
+    E.append((place(logo(80, chip=(255, 255, 255, 230)), 40, 50), 0.1, "fade"))
+    im, d = layer(); d.text((W - 50, 108), s["time"], font=F("mb", 40), fill=WHITE, anchor="rs"); E.append((im, 0.2, "fade"))
+    size = fit(s["headline"], "mxb", 84, 900, 3, 56)
+    rows, _ = text_rows(s["headline"], "mxb", size, 0, 190, INK, RED, 900, align="c", cx=W / 2, lh=1.3, hlbox=((255, 255, 255, 240), 18))
+    for i, r in enumerate(rows): E.append((r, 0.5 + 0.28 * i, "drop"))
+    y = py + sh0.height + 10
+    cards, y = claim_fact_block(70, y, 940, s, pal, dark=True, size=40, gap=20)
+    E.append((cards[0], 2.8, "rise")); E.append((cards[1], 3.7, "rise"))
+    st = stamp(s["verdict"], 104, angle=14); E.append((place(st, W - st.width - 40, py + 380), 4.9, "stamp"))
+    return bg, E, y
+
+
+def L_newspaper(s, pal, photos):
+    path, foc = photos[0]
+    rng = np.random.default_rng(3)
+    paper = np.full((H, W, 3), (241, 233, 214), float) + rng.normal(0, 5, (H, W, 1))
+    paper = Image.fromarray(np.clip(paper, 0, 255).astype(np.uint8)).convert("RGBA")
+    d = ImageDraw.Draw(paper)
+    d.text((W / 2, 170), "INC कोल्हापूर  ·  फॅक्ट चेक", font=F("mxb", 68), fill=INK, anchor="mm")
+    d.line((60, 220, W - 60, 220), fill=INK, width=6); d.line((60, 232, W - 60, 232), fill=INK, width=2)
+    d.text((60, 272), s["time"], font=F("mm", 32), fill=(80, 70, 60), anchor="ls")
+    d.text((W - 60, 272), s["kicker"], font=F("mm", 32), fill=(80, 70, 60), anchor="rs")
+    d.line((60, 292, W - 60, 292), fill=INK, width=2)
+    src = load(path)
+    PW, PH = 960, 700
+    def bg(t):
+        im = paper.copy()
+        z = 1.02 + 0.05 * (t / DUR)
+        ph = cover(src, PW, PH, foc, z)
+        ph = ImageEnhance.Color(ph).enhance(0.25); ph = ImageEnhance.Contrast(ph).enhance(1.15)
+        ph = Image.blend(ph, Image.new("RGB", ph.size, (120, 100, 70)), 0.12)
+        im.paste(ph, (60, 640)); ImageDraw.Draw(im).rectangle((60, 640, 60 + PW, 640 + PH), outline=INK, width=3)
+        return im
+    E = []
+    size = fit(s["headline"], "mxb", 92, 960, 3, 56)
+    rows, y = text_rows(s["headline"], "mxb", size, 60, 318, INK, RED, 960, lh=1.15)
+    for i, r in enumerate(rows): E.append((r, 0.4 + 0.25 * i, "fade"))
+    # photo is in bg at 640; headline must stay above it
+    head_end = y
+    y = 640 + PH + 40
+    colw = 450
+    for j, (kind, label, txt) in enumerate((("x", "दावा", s["claim"]), ("v", "सत्य", s["fact"]))):
+        x = 60 + j * (colw + 60)
+        im, dd = layer(); icon(kind, dd, x + 26, y + 26, 26)
+        dd.text((x + 66, y + 42), label, font=F("mxb", 44), fill=RED if kind == "x" else GRN, anchor="ls")
+        rr, ye = text_rows(txt, "mm", 44, x, y + 74, INK, INK, colw, lh=1.28)
+        for r in rr: im.alpha_composite(r)
+        E.append((im, 2.6 + j * 1.0, "fade"))
+        y_end = ye
+    im, dd = layer(); dd.line((60 + colw + 30, y, 60 + colw + 30, y + 400), fill=INK, width=2); E.append((im, 2.5, "fade"))
+    st = stamp(s["verdict"], 100, angle=-9); E.append((place(st, W - st.width - 70, 640 + PH - st.height + 40), 4.6, "stamp"))
+    E.append((place(logo(70), 60, 1790), 0.2, "fade"))
+    return bg, E, max(y_end, head_end if head_end < 630 else 9999)
+
+
+def L_spotlight(s, pal, photos):
+    path, foc = photos[0]; src = grade(load(path))
+    yy, xx = np.mgrid[0:H, 0:W]
+    r = np.sqrt((xx - W / 2) ** 2 + (yy - 640) ** 2) / 1300
+    c0, c1 = np.array(pal["acc"]), np.array(pal["deep"])
+    g = c0[None, None] * (1 - np.clip(r, 0, 1))[..., None] ** 1.0 * 0.85 + c1[None, None] * np.clip(r + 0.15, 0, 1)[..., None]
+    base = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).convert("RGBA")
+    D = 660; cx, cy = W // 2, 640
+    mask = Image.new("L", (D, D), 0); ImageDraw.Draw(mask).ellipse((0, 0, D - 1, D - 1), fill=255)
+    def bg(t):
+        im = base.copy(); d = ImageDraw.Draw(im)
+        z = 1.25 + 0.08 * (t / DUR)
+        ph = cover(src, D, D, foc, z)
+        d.ellipse((cx - D / 2 - 26, cy - D / 2 - 26, cx + D / 2 + 26, cy + D / 2 + 26), fill=WHITE)
+        im.paste(ph, (cx - D // 2, cy - D // 2), mask)
+        rot = t * 25
+        for k in range(24):
+            a0 = math.radians(rot + k * 15); a1 = a0 + math.radians(8)
+            R = D / 2 + 52
+            d.arc((cx - R, cy - R, cx + R, cy + R), math.degrees(a0), math.degrees(a1), fill=pal["acc2"], width=8)
+        return im
+    E = [(place(logo(80, chip=(255, 255, 255, 235)), (W - logo(80, chip=(1, 1, 1, 1)).width) // 2, 50), 0.1, "fade")]
+    if len(photos) > 1:
+        p2, f2 = photos[1]; d2 = 250
+        ph2 = cover(grade(load(p2), 0.7), d2, d2, f2, 1.2).convert("RGBA")
+        m2 = Image.new("L", (d2, d2), 0); ImageDraw.Draw(m2).ellipse((0, 0, d2 - 1, d2 - 1), fill=255); ph2.putalpha(m2)
+        ring = Image.new("RGBA", (d2 + 20, d2 + 20), (0, 0, 0, 0)); ImageDraw.Draw(ring).ellipse((0, 0, d2 + 19, d2 + 19), fill=RED)
+        ring.alpha_composite(ph2, (10, 10)); E.append((place(ring, 60, 820), 0.8, "pop"))
+    y = 1010
+    im, d = layer(); d.text((W / 2, y + 40), s["kicker"] + "  ·  " + s["time"], font=F("mb", 38), fill=(255, 240, 220), anchor="ms"); E.append((im, 0.6, "fade"))
+    y += 70
+    size = fit(s["headline"], "mxb", 88, 960, 3, 56)
+    rows, y = text_rows(s["headline"], "mxb", size, 0, y, WHITE, pal["acc2"] if pal["acc2"] != GRN else (255, 214, 102), 960, align="c", cx=W / 2, lh=1.18)
+    for i, r in enumerate(rows): E.append((r, 1.0 + 0.3 * i, "slam"))
+    y += 30
+    # claim with animated strike-through
+    f = F("mb", 44); crow = wrap(s["claim"], f, 860)
+    im, d = layer(); yy0 = y
+    for row in crow:
+        txt = " ".join(t for t, _ in row); d.text((W / 2, y + 44), txt, font=f, fill=(255, 225, 215), anchor="ms"); y += 44 * 1.3
+    E.append((im, 2.6, "fade"))
+    strikes = []
+    for i, row in enumerate(crow):
+        txt = " ".join(t for t, _ in row); tw = f.getlength(txt)
+        strikes.append((W / 2 - tw / 2 - 10, yy0 + 44 * 1.3 * i + 30, tw + 20))
+    E.append((strikes, 3.4, "strike"))
+    y += 30
+    f2 = F("mb", 44); frow = wrap(s["fact"], f2, 860)
+    ph = int(len(frow) * 44 * 1.3 + 50)
+    im, d = layer(); d.rounded_rectangle((70, y, W - 70, y + ph), radius=ph // 2 if len(frow) == 1 else 36, fill=(255, 255, 255, 245))
+    yy = y + 25
+    for row in frow:
+        d.text((W / 2, yy + 44), " ".join(t for t, _ in row), font=f2, fill=GRN, anchor="ms"); yy += 44 * 1.3
+    E.append((im, 4.2, "pop")); y += ph
+    st = stamp(s["verdict"], 90, angle=-14); E.append((place(st, W - st.width - 30, 640), 5.0, "stamp"))
+    return bg, E, y
+
+
+def L_band(s, pal, photos):
+    path, foc = photos[0]; src = load(path)
+    base = Image.new("RGBA", (W, H), (12, 12, 14, 255))
+    BY, BH = 640, 720
+    def duo(img):
+        g = np.asarray(ImageOps.grayscale(img)).astype(float) / 255
+        g = np.clip((g - 0.08) * 1.25, 0, 1)[..., None]
+        lo, hi = np.array(pal["deep"]) * 0.6, np.array(pal["acc"])
+        return Image.fromarray((lo * (1 - g) + hi * g).astype(np.uint8))
+    def bg(t):
+        im = base.copy()
+        z = 1.0 + 0.08 * (t / DUR)
+        ph = duo(cover(src, W, BH, foc, z))
+        wipe = min(1, max(0, (t - 0.3) / 0.7)); wipe = 1 - (1 - wipe) ** 3
+        wv = int(W * wipe)
+        if wv > 0: im.paste(ph.crop((0, 0, wv, BH)), (0, BY))
+        d = ImageDraw.Draw(im)
+        d.rectangle((0, BY - 10, wv, BY), fill=pal["acc2"]); d.rectangle((W - wv, BY + BH, W, BY + BH + 10), fill=pal["acc2"])
+        return im
+    E = [(place(logo(76, chip=(255, 255, 255, 235)), 50, 50), 0.1, "fade")]
+    im, d = layer(); d.text((W - 50, 104), s["kicker"].upper(), font=F("mb", 38), fill=pal["acc"], anchor="rs"); E.append((im, 0.2, "fade"))
+    size = fit(s["headline"], "mxb", 90, 960, 3, 56)
+    rows, y = text_rows(s["headline"], "mxb", size, 60, 200, WHITE, INK, 960, lh=1.2)
+    # highlight words get a saffron box: redraw highlighted rows with box behind words
+    hl_layers, _ = hl_boxes(s["headline"], "mxb", size, 60, 200, 960, pal["acc"], 1.2)
+    for i, (h, r) in enumerate(zip(hl_layers, rows)):
+        h.alpha_composite(r); E.append((h, 0.6 + 0.28 * i, "slide"))
+    # quote card overlapping band bottom
+    f = F("mm", 46); qrows = wrap(s["claim"], f, 820)
+    qh = int(90 + len(qrows) * 46 * 1.28)
+    im, d = layer(); top = BY + BH - qh // 2
+    d.rounded_rectangle((60, top, W - 60, top + qh), radius=24, fill=(250, 250, 250, 250))
+    d.text((90, top + 100), "“", font=F("pxb", 140), fill=RED, anchor="ls")
+    yy = top + 50
+    for row in qrows:
+        d.text((190, yy + 46), " ".join(t for t, _ in row), font=f, fill=INK, anchor="ls"); yy += 46 * 1.28
+    E.append((im, 2.4, "rise"))
+    y = top + qh + 40
+    f2 = F("mb", 46); frows = wrap(s["fact"], f2, 820)
+    fh = int(110 + len(frows) * 46 * 1.28)
+    im, d = layer(); d.rectangle((0, y, W, y + fh), fill=GRN + (255,))
+    d.text((60, y + 66), "सत्य", font=F("mxb", 44), fill=(210, 255, 210), anchor="ls")
+    yy = y + 80
+    for row in frows:
+        d.text((60, yy + 46), " ".join(t for t, _ in row), font=f2, fill=WHITE, anchor="ls"); yy += 46 * 1.28
+    E.append((im, 3.6, "wipe")); y += fh
+    st = stamp(s["verdict"], 96, col=(255, 70, 60), angle=10); E.append((place(st, W - st.width - 40, BY + 60), 4.8, "stamp"))
+    return bg, E, y
+
+
+def hl_boxes(s, fname, size, x, y, maxw, fill, lh):
+    """Layers with a box behind highlighted words only (drawn under the text rows)."""
+    f = F(fname, size); sp = f.getlength(" "); out = []
+    for row in wrap(s, f, maxw):
+        im, d = layer(); xx = x; seg = None
+        for t, on in row:
+            w = f.getlength(t)
+            if on:
+                seg = [seg[0] if seg else xx - 12, xx + w + 12]
+            elif seg:
+                d.rounded_rectangle((seg[0], y + size * 0.12, seg[1], y + size * lh - 4), radius=8, fill=fill); seg = None
+            xx += w + sp
+        if seg: d.rounded_rectangle((seg[0], y + size * 0.12, seg[1], y + size * lh - 4), radius=8, fill=fill)
+        out.append(im); y += size * lh
+    return out, y
+
+
+LAYOUT_FN = {"split": L_split, "polaroid": L_polaroid, "newspaper": L_newspaper, "spotlight": L_spotlight, "band": L_band}
+
+
+# ---------------------------------------------------------------- animation
+def eo(p): p = min(max(p, 0), 1); return 1 - (1 - p) ** 3
+def eob(p, k=1.7): p = min(max(p, 0), 1) - 1; return 1 + (k + 1) * p ** 3 + k * p ** 2
+
+
+def transform(lay, alpha=1.0, dx=0, dy=0, scale=1.0):
+    im = lay
+    if scale != 1.0:
+        bb = im.getbbox()
+        if not bb: return None
+        cr = im.crop(bb); nw, nh = max(1, int(cr.width * scale)), max(1, int(cr.height * scale))
+        cr = cr.resize((nw, nh), Image.BICUBIC)
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        im.alpha_composite(cr, (int((bb[0] + bb[2]) / 2 - nw / 2), int((bb[1] + bb[3]) / 2 - nh / 2)))
+    if alpha < 1:
+        im = im.copy(); im.putalpha(im.getchannel("A").point(lambda v: int(v * alpha)))
+    if dx or dy:
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.alpha_composite(im, (int(dx), int(dy))); im = sh
+    return im
+
+
+def render(bg, E, t):
+    im = bg(t)
+    for lay, t0, fx in E:
+        p = (t - t0) / 0.35
+        if p <= 0: continue
+        if fx == "strike":
+            d = ImageDraw.Draw(im)
+            for i, (x, y, w) in enumerate(lay):
+                q = eo((t - t0 - i * 0.25) / 0.4)
+                if q > 0: d.line((x, y, x + w * q, y), fill=RED, width=9)
+            continue
+        if p >= 1.8 and fx != "stamp":
+            im.alpha_composite(lay); continue
+        o = None
+        if fx == "fade": o = transform(lay, min(1, p))
+        elif fx == "slide": o = transform(lay, min(1, p * 1.6), dx=-80 * (1 - eo(p)))
+        elif fx == "slideR": o = transform(lay, min(1, p * 1.6), dx=80 * (1 - eo(p)))
+        elif fx == "rise": o = transform(lay, min(1, p * 1.6), dy=60 * (1 - eo(p)))
+        elif fx == "drop": o = transform(lay, min(1, p * 1.6), dy=-50 * (1 - eo(p)))
+        elif fx == "pop": o = transform(lay, min(1, p * 2), scale=0.6 + 0.4 * eob(p))
+        elif fx == "wipe":
+            o = lay.copy(); m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).rectangle((0, 0, int(W * eo(p)), H), fill=255)
+            o.putalpha(Image.fromarray(np.minimum(np.asarray(o.getchannel("A")), np.asarray(m))))
+        elif fx == "slam":
+            sc = 1.4 - 0.4 * eob(p); sh = math.sin(p * 50) * 5 * (1.6 - p) if 0.9 < p < 1.6 else 0
+            o = transform(lay, min(1, p * 2.5), dx=sh, scale=sc)
+        elif fx == "stamp":
+            pp = (t - t0) / 0.28
+            sc = 2.2 - 1.2 * eo(pp) if pp < 1 else 1.0
+            o = transform(lay, min(1, pp * 3), scale=sc)
+        if o is not None: im.alpha_composite(o)
+    return im
+
+
+def pick_music(s):
+    tracks = sorted(glob.glob(os.path.join(ROOT, "series_kit", "music", "news_*.mp3")))
+    digits = "".join(ch for ch in s.get("time", "") if ch.isdigit())
+    return tracks[(int(digits) if digits else 0) % len(tracks)]
+
+
+def auto_layout():
+    used = []
+    for p in sorted(glob.glob(os.path.join(ROOT, "media/scam/*/manifest.json"))):
+        try:
+            for e in json.load(open(p)):
+                if e.get("layout"): used.append(e["layout"])
+        except Exception:
+            pass
+    last = {name: -1 for name in LAYOUTS}
+    for i, name in enumerate(used):
+        if name in last: last[name] = i
+    name = min(LAYOUTS, key=lambda n: (last[n], LAYOUTS.index(n)))
+    return name, len(used) % len(PALETTES)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("json"); ap.add_argument("mp4"); ap.add_argument("jpg")
+    ap.add_argument("--layout", default="auto"); ap.add_argument("--palette", type=int, default=None)
+    ap.add_argument("--music", default=None)
+    a = ap.parse_args()
+    s = json.load(open(a.json, encoding="utf-8"))
+    for k in ("headline", "claim", "fact", "verdict", "photos"):
+        if not s.get(k): raise SystemExit(f"missing field: {k}")
+    s.setdefault("kicker", "दावा विरुद्ध सत्य"); s.setdefault("time", "")
+    name, pal_i = auto_layout() if a.layout == "auto" else (a.layout, 0)
+    if a.palette is not None: pal_i = a.palette
+    pal = PALETTES[pal_i % len(PALETTES)]
+    photos = [(os.path.join(ROOT, p) if not os.path.isabs(p) else p, None) for p in s["photos"]]
+    photos = [(p, focus_of(p)) for p, _ in photos]
+    bg, E, yend = LAYOUT_FN[name](s, pal, photos)
+    if yend > 1860: raise SystemExit(f"TEXT OVERFLOW ({name}, y={int(yend)}): shorten claim/fact/headline")
+    music = a.music or pick_music(s)
+    tmp = a.mp4 + ".tmp.mp4"
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                          "-r", str(FPS), "-i", "-", "-i", music, "-filter_complex",
+                          f"[0:v]format=yuv420p[v];[1:a]atrim=0:{DUR},afade=t=out:st={DUR - 0.6}:d=0.6[a]",
+                          "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+                          "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)
+    last = None
+    for f in range(int(FPS * DUR)):
+        last = render(bg, E, f / FPS).convert("RGB"); p.stdin.write(last.tobytes())
+    p.stdin.close()
+    if p.wait(): raise SystemExit("ffmpeg failed")
+    os.replace(tmp, a.mp4)
+    last.save(a.jpg, quality=93)
+    print(f"LAYOUT={name}\nPALETTE={pal_i}\nok")
+
+
+if __name__ == "__main__":
+    main()
