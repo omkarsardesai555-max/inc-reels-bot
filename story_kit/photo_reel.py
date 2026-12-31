@@ -188,6 +188,17 @@ def stamp(text, size=92, col=RED, angle=-12):
     return im.rotate(angle, expand=True, resample=Image.BICUBIC)
 
 
+def stamp_on(s, claim_layer, t0, size=64, angle=-10, side="corner"):
+    """Verdict stamp straddling the bottom-right corner of the CLAIM element, never on the defended person's face."""
+    st = stamp(s["verdict"], size, angle=angle)
+    bb = claim_layer.getbbox() or (0, 0, W, H // 2)
+    x = min(W - st.width - 8, bb[2] - st.width + 30)
+    y = max(150, bb[1] - st.height * 0.5)
+    if side == "right":  # claim text was wrapped narrow to leave room on the right
+        x = min(W - st.width - 8, bb[2] + 16); y = (bb[1] + bb[3]) / 2 - st.height / 2
+    return (place(st, x, y), t0, "stamp")
+
+
 def place(img, x, y):
     im, _ = layer(); im.alpha_composite(img, (int(x), int(y))); return im
 
@@ -269,7 +280,7 @@ def L_split(s, pal, photos):
     y += 30
     cards, y = claim_fact_block(70, y, 940, s, pal, dark=True, size=42)
     E.append((cards[0], 2.6, "slide")); E.append((cards[1], 3.6, "slideR"))
-    st = stamp(s["verdict"], 96); E.append((place(st, W - st.width - 50, 560), 4.8, "stamp"))
+    E.append(stamp_on(s, cards[0], 4.8))
     return bg, E, y
 
 
@@ -301,7 +312,7 @@ def L_polaroid(s, pal, photos):
     y = py + sh0.height + 10
     cards, y = claim_fact_block(70, y, 940, s, pal, dark=True, size=40, gap=20)
     E.append((cards[0], 2.8, "rise")); E.append((cards[1], 3.7, "rise"))
-    st = stamp(s["verdict"], 104, angle=14); E.append((place(st, W - st.width - 40, py + 380), 4.9, "stamp"))
+    E.append(stamp_on(s, cards[0], 4.9, angle=10))
     return bg, E, y
 
 
@@ -341,9 +352,10 @@ def L_newspaper(s, pal, photos):
         rr, ye = text_rows(txt, "mm", 44, x, y + 74, INK, INK, colw, lh=1.28)
         for r in rr: im.alpha_composite(r)
         E.append((im, 2.6 + j * 1.0, "fade"))
+        if j == 0: CL = im
         y_end = ye
     im, dd = layer(); dd.line((60 + colw + 30, y, 60 + colw + 30, y + 400), fill=INK, width=2); E.append((im, 2.5, "fade"))
-    st = stamp(s["verdict"], 100, angle=-9); E.append((place(st, W - st.width - 70, 640 + PH - st.height + 40), 4.6, "stamp"))
+    E.append(stamp_on(s, CL, 4.6, angle=-9))
     E.append((place(logo(70, dark=False), 60, 1790), 0.2, "fade"))
     return bg, E, max(y_end, head_end if head_end < 630 else 9999)
 
@@ -384,15 +396,15 @@ def L_spotlight(s, pal, photos):
     for i, r in enumerate(rows): E.append((r, 1.0 + 0.3 * i, "slam"))
     y += 30
     # claim with animated strike-through
-    f = F("mb", 44); crow = wrap(s["claim"], f, 860)
+    f = F("mb", 44); crow = wrap(s["claim"], f, 600); CX = W / 2 - 130
     im, d = layer(); yy0 = y
     for row in crow:
-        txt = " ".join(t for t, _ in row); d.text((W / 2, y + 44), txt, font=f, fill=(255, 225, 215), anchor="ms"); y += 44 * 1.3
-    E.append((im, 2.6, "fade"))
+        txt = " ".join(t for t, _ in row); d.text((CX, y + 44), txt, font=f, fill=(255, 225, 215), anchor="ms"); y += 44 * 1.3
+    E.append((im, 2.6, "fade")); CL = im
     strikes = []
     for i, row in enumerate(crow):
         txt = " ".join(t for t, _ in row); tw = f.getlength(txt)
-        strikes.append((W / 2 - tw / 2 - 10, yy0 + 44 * 1.3 * i + 30, tw + 20))
+        strikes.append((CX - tw / 2 - 10, yy0 + 44 * 1.3 * i + 30, tw + 20))
     E.append((strikes, 3.4, "strike"))
     y += 30
     f2 = F("mb", 44); frow = wrap(s["fact"], f2, 860)
@@ -402,7 +414,7 @@ def L_spotlight(s, pal, photos):
     for row in frow:
         d.text((W / 2, yy + 44), " ".join(t for t, _ in row), font=f2, fill=GRN, anchor="ms"); yy += 44 * 1.3
     E.append((im, 4.2, "pop")); y += ph
-    st = stamp(s["verdict"], 90, angle=-14); E.append((place(st, W - st.width - 30, 640), 5.0, "stamp"))
+    E.append(stamp_on(s, CL, 5.0, angle=-14, side="right"))
     return bg, E, y
 
 
@@ -442,7 +454,7 @@ def L_band(s, pal, photos):
     yy = top + 50
     for row in qrows:
         d.text((190, yy + 46), " ".join(t for t, _ in row), font=f, fill=INK, anchor="ls"); yy += 46 * 1.28
-    E.append((im, 2.4, "rise"))
+    E.append((im, 2.4, "rise")); CL = im
     y = top + qh + 40
     f2 = F("mb", 46); frows = wrap(s["fact"], f2, 820)
     fh = int(110 + len(frows) * 46 * 1.28)
@@ -452,7 +464,7 @@ def L_band(s, pal, photos):
     for row in frows:
         d.text((60, yy + 46), " ".join(t for t, _ in row), font=f2, fill=WHITE, anchor="ls"); yy += 46 * 1.28
     E.append((im, 3.6, "wipe")); y += fh
-    st = stamp(s["verdict"], 96, col=(255, 70, 60), angle=10); E.append((place(st, W - st.width - 40, BY + 60), 4.8, "stamp"))
+    E.append(stamp_on(s, CL, 4.8, angle=10))
     return bg, E, y
 
 
@@ -488,17 +500,18 @@ def L_fullbleed(s, pal, photos):
     size = fit(s["headline"], "mxb", 104, 960, 3, 60)
     hrows = len(wrap(s["headline"], F("mxb", size), 960))
     f2 = F("mm", 40)
-    need = hrows * size * 1.12 + 30 + (len(wrap(s["claim"], f2, 880)) + len(wrap(s["fact"], f2, 880))) * 50 + 44
+    need = hrows * size * 1.12 + 30 + (len(wrap(s["claim"], f2, 640)) + len(wrap(s["fact"], f2, 880))) * 50 + 44
     y = H - 110 - need
     rows, y = text_rows(s["headline"], "mxb", size, 60, y, WHITE, pal["acc"], 960, lh=1.12)
     for i, r in enumerate(rows): E.append((r, 0.9 + 0.3 * i, "rise"))
     y += 30
     for j, (kind, txt) in enumerate((("x", s["claim"]), ("v", s["fact"]))):
         im, d = layer(); icon(kind, d, 90, int(y) + 30, 28)
-        rr, ye = text_rows(txt, "mm", 40, 140, y, (235, 235, 235) if kind == "x" else (200, 255, 205), WHITE, 880, lh=1.25)
+        rr, ye = text_rows(txt, "mm", 40, 140, y, (235, 235, 235) if kind == "x" else (200, 255, 205), WHITE, 640 if kind == "x" else 880, lh=1.25)
         for r in rr: im.alpha_composite(r)
         E.append((im, 2.6 + j, "slide")); y = ye + 22
-    st = stamp(s["verdict"], 100, angle=-10); E.append((place(st, W - st.width - 50, 300), 4.6, "stamp"))
+        if j == 0: CL = im
+    E.append(stamp_on(s, CL, 4.6, side="right"))
     return bg, E, y
 
 
@@ -524,10 +537,11 @@ def L_magazine(s, pal, photos):
     for j, (kind, lab, txt) in enumerate((("x", "दावा", s["claim"]), ("v", "सत्य", s["fact"]))):
         im, d = layer()
         d.text((200, y + 40), lab, font=F("mxb", 40), fill=RED if kind == "x" else GRN, anchor="ls")
-        rr, ye = text_rows(txt, "mm", 40, 320, y, INK, INK, 720, lh=1.25)
+        rr, ye = text_rows(txt, "mm", 40, 320, y, INK, INK, 480 if kind == "x" else 720, lh=1.25)
         for r in rr: im.alpha_composite(r)
         E.append((im, 2.6 + j, "rise")); y = ye + 20
-    st = stamp(s["verdict"], 96, angle=8); E.append((place(st, PX + 40, PH - st.height - 40), 4.6, "stamp"))
+        if j == 0: CL = im
+    E.append(stamp_on(s, CL, 4.6, angle=8, side="right"))
     return bg, E, y
 
 
@@ -560,8 +574,9 @@ def L_tiles(s, pal, photos):
         for row in rows:
             d.text((x + 30, yy + 38), " ".join(t for t, _ in row), font=F("mm", 38), fill=WHITE, anchor="ls"); yy += 38 * 1.25
         E.append((im, 2.4 + j * 0.9, "pop"))
+        if j == 0: CL = im
     y += th
-    st = stamp(s["verdict"], 100, angle=-8); E.append((place(st, W - st.width - 50, 230), 4.4, "stamp"))
+    E.append(stamp_on(s, CL, 4.4, angle=-8))
     return bg, E, y
 
 
@@ -595,7 +610,7 @@ def L_tv(s, pal, photos):
     for row in frow:
         d.text((W / 2, yy + 42), " ".join(t for t, _ in row), font=f, fill=WHITE, anchor="ms"); yy += 42 * 1.3
     E.append((im, 2.8, "wipe")); y += ph
-    st = stamp(s["verdict"], 96, angle=-12); E.append((place(st, W - st.width - 70, SY + 40), 4.5, "stamp"))
+    st = stamp(s["verdict"], 74, angle=-12); E.append((place(st, SX + SW - st.width - 10, SY + SH - 120 - st.height * 0.45), 4.5, "stamp"))
     return bg, E, y
 
 
@@ -629,7 +644,8 @@ def L_torn(s, pal, photos):
         rr, ye = text_rows(txt, "mm", 40, 95, y + 44, INK, INK, 900, lh=1.25)
         for r in rr: im.alpha_composite(r)
         E.append((im, 2.6 + j, "slide")); y = ye + 24
-    st = stamp(s["verdict"], 100, angle=12); E.append((place(st, W - st.width - 50, 260), 4.6, "stamp"))
+        if j == 0: CL = im
+    E.append(stamp_on(s, CL, 4.6, angle=12))
     return bg, E, y
 
 
