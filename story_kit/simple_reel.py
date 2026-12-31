@@ -29,9 +29,9 @@ STYLES = [
     {"treat": "red",   "acc": (255, 214, 0),  "pos": "bottom", "font": "mxb"},
     {"treat": "bw",    "acc": (255, 120, 0),  "pos": "center", "font": "pxb"},
     {"treat": "color", "acc": (255, 214, 0),  "pos": "top",    "font": "mxb"},
-    {"treat": "duo",   "acc": (255, 255, 255), "pos": "bottom", "font": "pxb"},
+    {"treat": "duo",   "acc": (255, 230, 80), "pos": "bottom", "font": "pxb"},
     {"treat": "bw",    "acc": (255, 214, 0),  "pos": "bottom", "font": "mxb"},
-    {"treat": "red",   "acc": (255, 255, 255), "pos": "center", "font": "pxb"},
+    {"treat": "red",   "acc": (255, 150, 0), "pos": "center", "font": "pxb"},
     {"treat": "color", "acc": (255, 120, 0),  "pos": "bottom", "font": "mxb"},
     {"treat": "duo",   "acc": (255, 214, 0),  "pos": "top",    "font": "mxb"},
 ]
