@@ -10,5 +10,77 @@
  "assets/people/_generic/fort_illustration.jpg": [
   0.5,
   0.45
+ ],
+ "assets/people/rahul-solapurkar/solapurkar_01.jpg": [
+  0.44,
+  0.32
+ ],
+ "assets/people/rahul-solapurkar/solapurkar_02.jpg": [
+  0.6,
+  0.3
+ ],
+ "assets/people/prasad-lad/lad_01.jpg": [
+  0.52,
+  0.25
+ ],
+ "assets/people/prasad-lad/lad_02.jpg": [
+  0.48,
+  0.28
+ ],
+ "assets/people/mangal-prabhat-lodha/lodha_01.jpg": [
+  0.5,
+  0.37
+ ],
+ "assets/people/mangal-prabhat-lodha/lodha_02.jpg": [
+  0.5,
+  0.3
+ ],
+ "assets/people/sudhanshu-trivedi/trivedi_01.jpg": [
+  0.48,
+  0.35
+ ],
+ "assets/people/sudhanshu-trivedi/trivedi_02.jpg": [
+  0.49,
+  0.35
+ ],
+ "assets/people/bhagat-singh-koshyari/koshyari_01.jpg": [
+  0.45,
+  0.43
+ ],
+ "assets/people/bhagat-singh-koshyari/koshyari_02.jpg": [
+  0.67,
+  0.27
+ ],
+ "assets/people/bhagat-singh-koshyari/koshyari_03.jpg": [
+  0.48,
+  0.37
+ ],
+ "assets/people/shivaji-maharaj/shivaji_statue_01.jpg": [
+  0.5,
+  0.16
+ ],
+ "assets/people/shivaji-maharaj/shivaji_art_01.jpg": [
+  0.45,
+  0.15
+ ],
+ "assets/people/sambhaji-maharaj/sambhaji_lion_art_01.jpg": [
+  0.6,
+  0.32
+ ],
+ "assets/people/shivaji-maharaj/shivaji_art_02.jpg": [
+  0.45,
+  0.27
+ ],
+ "assets/people/shivaji-maharaj/shivaji_art_03.jpg": [
+  0.5,
+  0.22
+ ],
+ "assets/people/shivaji-maharaj/shivaji_art_04.jpg": [
+  0.58,
+  0.42
+ ],
+ "assets/people/shivaji-maharaj/shivaji_art_05.jpg": [
+  0.49,
+  0.35
  ]
 }
