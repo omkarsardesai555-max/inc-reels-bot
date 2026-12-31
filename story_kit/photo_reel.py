@@ -726,6 +726,107 @@ def render(bg, E, t):
     return im
 
 
+INTRO = 1.6  # seconds of full-screen hook before the layout
+
+
+def make_intro(s, pal, photos):
+    """Hook opener: full-screen photo of whoever made the claim (or the main photo) with the headline
+    already readable on frame 0, so the first thing a viewer sees is the hook."""
+    path, foc = photos[1] if len(photos) > 1 else photos[0]
+    src = grade(load(path), 1.15, 1.15)
+    shade = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    a = np.clip(np.linspace(-0.25, 1.15, H), 0, 1) ** 1.3 * 235
+    shade.putalpha(Image.fromarray(np.repeat(a[:, None], W, 1).astype(np.uint8), "L"))
+    dk = Image.new("RGBA", (W, H), (6, 6, 10, 255)); dk.putalpha(shade.getchannel("A"))
+    size = fit(s["headline"], "mxb", 118, 960, 4, 70)
+    rows = wrap(s["headline"], F("mxb", size), 960)
+    hh = len(rows) * size * 1.16
+    y0 = H - 330 - hh
+    head, _ = text_rows(s["headline"], "mxb", size, 0, y0, WHITE, pal["acc"], 960, align="c", cx=W / 2, lh=1.16)
+    hl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for r in head: hl.alpha_composite(r)
+    kick = None
+    if s.get("kicker"):
+        kick, d = layer(); f = F("mb", 40); tw = f.getlength(s["kicker"])
+        d.rounded_rectangle((W / 2 - tw / 2 - 28, y0 - 100, W / 2 + tw / 2 + 28, y0 - 30), radius=35, fill=pal["acc"])
+        d.text((W / 2, y0 - 50), s["kicker"], font=f, fill=WHITE, anchor="ms")
+    lg = logo(80, dark=True)
+
+    def frame(t):
+        im = cover(src, W, H, (foc[0], foc[1] + 0.06), 1.18 - 0.08 * eo(t / INTRO)).convert("RGBA")
+        im.alpha_composite(dk)
+        sc = 1.08 - 0.08 * eo(t / 0.35)          # tiny punch-in, but fully readable from frame 0
+        o = transform(hl, 1.0, scale=sc)
+        if o is not None: im.alpha_composite(o)
+        if kick is not None: im.alpha_composite(kick)
+        im.alpha_composite(lg, (44, 50))
+        return im
+    return frame
+
+
+def with_intro(intro, bg, E):
+    """Layout starts after INTRO with its title elements already in place; claim, fact and stamp keep their timing."""
+    E2 = [(lay, (-10 if (t0 < 2.0 and fx != "strike") else t0), fx) for lay, t0, fx in E]
+    return intro, bg, E2
+
+
+CTX = 3.2       # seconds for the "काय प्रकरण?" context scene
+LAYOUT_T0 = 1.9 # layout-local time at which the layout appears (titles already in place)
+LAYOUT_LEN = 6.6
+
+
+def make_context(s, pal, photos):
+    """Scene 2: what is this about? One or two plain sentences naming the exact thing (book, order, statement)."""
+    path, foc = photos[0]
+    back = grade(cover(load(path), W, H, foc, 1.1), 0.7, 1.0, 0.5).filter(ImageFilter.GaussianBlur(12)).convert("RGBA")
+    back.alpha_composite(Image.new("RGBA", (W, H), pal["deep"] + (150,)))
+    size = fit(s["context"], "mb", 66, 900, 6, 46)
+    rows, _ = text_rows(s["context"], "mb", size, 90, 0, WHITE, pal["acc"], 900, lh=1.3)
+    th = len(rows) * size * 1.3
+    y0 = (H - th) / 2 + 40
+    rows, _ = text_rows(s["context"], "mb", size, 90, y0, WHITE, pal["acc"], 900, lh=1.3)
+    head, d = layer(); f = F("mxb", 54); tw = f.getlength("काय प्रकरण?")
+    d.rounded_rectangle((90, y0 - 140, 90 + tw + 60, y0 - 50), radius=20, fill=pal["acc"])
+    d.text((120, y0 - 72), "काय प्रकरण?", font=f, fill=WHITE, anchor="ls")
+    lg = logo(80, dark=True)
+
+    def frame(t):
+        im = back.copy(); im.alpha_composite(lg, (44, 50))
+        o = transform(head, min(1, t / 0.2), dx=-50 * (1 - eo(t / 0.3)))
+        if o is not None: im.alpha_composite(o)
+        for i, r in enumerate(rows):
+            q = (t - 0.15 - 0.12 * i) / 0.3
+            if q <= 0: continue
+            o = transform(r, min(1, q * 1.5), dy=30 * (1 - eo(q)))
+            if o is not None: im.alpha_composite(o)
+        return im
+    return frame
+
+
+def _wipe(prev, frame, p):
+    x = int(W * eo(p))
+    out = prev.copy(); out.paste(frame.crop((0, 0, x, H)), (0, 0))
+    ImageDraw.Draw(out).rectangle((x - 18, 0, x + 6, H), fill=(232, 112, 10))
+    return out
+
+
+def render_full(intro, ctx, bg, E, t):
+    """0..INTRO hook, then context scene (if any), then the layout with claim, fact and stamp."""
+    if t < INTRO:
+        return intro(t)
+    c_len = CTX if ctx else 0
+    if ctx and t < INTRO + c_len:
+        fr = ctx(t - INTRO)
+        p = (t - INTRO) / 0.3
+        return _wipe(intro(INTRO), fr, p) if p < 1 else fr
+    start = INTRO + c_len
+    frame = render(bg, E, t - start + LAYOUT_T0)
+    p = (t - start) / 0.3
+    if p < 1:
+        prev = ctx(c_len) if ctx else intro(INTRO)
+        return _wipe(prev, frame, p)
+    return frame
+
 def pick_music(s):
     tracks = sorted(glob.glob(os.path.join(ROOT, "series_kit", "music", "news_*.mp3")))
     digits = "".join(ch for ch in s.get("time", "") if ch.isdigit())
@@ -774,6 +875,10 @@ def main():
     photos = [(os.path.join(ROOT, p) if not os.path.isabs(p) else p, None) for p in s["photos"]]
     photos = [(p, focus_of(p)) for p, _ in photos]
     bg, E, yend = LAYOUT_FN[name](s, pal, photos)
+    intro, bg, E = with_intro(make_intro(s, pal, photos), bg, E)
+    ctx = make_context(s, pal, photos) if s.get("context") else None
+    global DUR
+    DUR = round(INTRO + (CTX if ctx else 0) + LAYOUT_LEN, 2)
     if yend > 1860: raise SystemExit(f"TEXT OVERFLOW ({name}, y={int(yend)}): shorten claim/fact/headline")
     tmp = a.mp4 + ".tmp.mp4"
     if a.no_music:
@@ -783,14 +888,14 @@ def main():
     else:
         music = a.music or pick_music(s)
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-               "-r", str(FPS), "-i", "-", "-i", music, "-filter_complex",
+               "-r", str(FPS), "-i", "-", "-stream_loop", "-1", "-i", music, "-filter_complex",
                f"[0:v]format=yuv420p[v];[1:a]atrim=0:{DUR},afade=t=out:st={DUR - 0.6}:d=0.6[a]",
                "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
                "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", tmp]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     last = None
     for f in range(int(FPS * DUR)):
-        last = render(bg, E, f / FPS).convert("RGB"); p.stdin.write(last.tobytes())
+        last = render_full(intro, ctx, bg, E, f / FPS).convert("RGB"); p.stdin.write(last.tobytes())
     p.stdin.close()
     if p.wait(): raise SystemExit("ffmpeg failed")
     os.replace(tmp, a.mp4)
