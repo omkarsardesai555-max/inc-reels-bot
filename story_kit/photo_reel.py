@@ -142,14 +142,26 @@ def alpha_grad(w, h, a0, a1, power=1.0):
     return Image.fromarray(np.repeat(a, w, 1).astype(np.uint8), "L")
 
 
-def logo(height=96, chip=None):
+def logo(height=96, dark=True, chip=None):
+    """Brand rule (29 Dec): no patch behind the logo. On dark backgrounds the INC. KOLHAPUR text turns
+    white; the Congress hand always sits in its white circle. chip is ignored (kept for old calls)."""
     lg = Image.open(os.path.join(ROOT, "assets/logo.png")).convert("RGBA")
-    lg = lg.resize((int(lg.width * height / lg.height), height), Image.LANCZOS)
-    if not chip: return lg
-    pad = 18
-    im = Image.new("RGBA", (lg.width + 2 * pad, lg.height + 2 * pad), (0, 0, 0, 0))
-    ImageDraw.Draw(im).rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=24, fill=chip)
-    im.alpha_composite(lg, (pad, pad)); return im
+    a = np.asarray(lg).copy()
+    if dark:
+        r, g, b, al = [a[:, :, i].astype(int) for i in range(4)]
+        navy = (b > r + 25) & (b > g) & (al > 0)
+        navy[:, :145] = False
+        a[navy, 0:3] = 255
+    k = height / lg.height
+    base = Image.new("RGBA", lg.size, (0, 0, 0, 0))
+    ImageDraw.Draw(base).ellipse((24, 25, 131, 131), fill=(255, 255, 255, 255))
+    base.alpha_composite(Image.fromarray(a, "RGBA"))
+    if dark:  # soft drop shadow (not a patch) so white text reads on photos
+        sh = Image.new("RGBA", (base.width + 40, base.height + 40), (0, 0, 0, 0))
+        blk = Image.new("RGBA", base.size, (0, 0, 0, 255)); blk.putalpha(base.getchannel("A").point(lambda v: v * 150 // 255))
+        sh.alpha_composite(blk, (22, 24)); sh = sh.filter(ImageFilter.GaussianBlur(8))
+        sh.alpha_composite(base, (20, 20)); base = sh
+    return base.resize((int(base.width * k), int(base.height * k)), Image.LANCZOS)
 
 
 def icon(kind, d, cx, cy, r):
@@ -332,7 +344,7 @@ def L_newspaper(s, pal, photos):
         y_end = ye
     im, dd = layer(); dd.line((60 + colw + 30, y, 60 + colw + 30, y + 400), fill=INK, width=2); E.append((im, 2.5, "fade"))
     st = stamp(s["verdict"], 100, angle=-9); E.append((place(st, W - st.width - 70, 640 + PH - st.height + 40), 4.6, "stamp"))
-    E.append((place(logo(70), 60, 1790), 0.2, "fade"))
+    E.append((place(logo(70, dark=False), 60, 1790), 0.2, "fade"))
     return bg, E, max(y_end, head_end if head_end < 630 else 9999)
 
 
