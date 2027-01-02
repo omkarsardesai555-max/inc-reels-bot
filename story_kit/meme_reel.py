@@ -16,7 +16,7 @@ usage: python3 meme_reel.py reel.json out.mp4 out.jpg [--sfx laugh.mp3] [--sfx-a
 Audio: no background music. --sfx (a laugh) starts at the roast moment (default: 2.0 s for tana,
 5.8 s for uturn). Without --sfx the reel is silent (add a laugh sound in the Instagram app).
 """
-import sys, os, json, subprocess, argparse
+import sys, os, json, math, subprocess, argparse
 from PIL import Image, ImageDraw, ImageOps, ImageEnhance, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,6 +43,19 @@ def emoji_img(s, px):
     if not bb: return None
     im = im.crop(bb)
     return im.resize((max(1, int(im.width * px / im.height)), px), Image.LANCZOS)
+
+
+def draw_stickers(im, stickers, tt):
+    """stickers: [{"e": "🪱", "at": 2.3, "x": 0.8, "y": 0.55, "px": 300, "rot": 12}] big emoji reactions that pop and wobble."""
+    for st in stickers or []:
+        if tt < st["at"]: continue
+        k = (tt - st["at"]) / 0.25
+        px = int(st.get("px", 280) * (1.5 - 0.5 * pr.eob(min(1, k))))
+        e = emoji_img(st["e"], max(10, px))
+        if e is None: continue
+        wob = st.get("rot", 10) * math.sin((tt - st["at"]) * 9)
+        e = e.rotate(wob, expand=True, resample=Image.BICUBIC)
+        im.alpha_composite(e, (int(W * st["x"] - e.width / 2), int(H * st["y"] - e.height / 2)))
 
 
 def rows_layer(txt, size, y, maxw=960, maxrows=4, minsize=50, col=WHITE, hl=YEL, stroke=8):
@@ -97,6 +110,7 @@ def tana(s, photos):
             if emo is not None and tt >= T + 0.25:
                 e = emo.rotate(8 * ((int(tt * 6) % 2) * 2 - 1), expand=True, resample=Image.BICUBIC)
                 im.alpha_composite(e, (int(W / 2 - e.width / 2), int(ry - e.height - 20)))
+        draw_stickers(im, s.get("stickers"), tt)
         im.alpha_composite(srcl)
         return im
     return frame, dur, T + 0.6, T
@@ -148,6 +162,7 @@ def uturn(s, photos):
         ImageDraw.Draw(im).rectangle((0, half - 5, W, half + 5), fill=WHITE)
         im.alpha_composite(lg, (W - lg.width - 30, 30))
         if tt < TN: im.alpha_composite(srcl)
+        draw_stickers(im, s.get("stickers"), tt)
         return im
 
     def frame(tt):
@@ -160,6 +175,7 @@ def uturn(s, photos):
         if emo is not None and lt > 0.25:
             e = emo.rotate(8 * ((int(lt * 6) % 2) * 2 - 1), expand=True)
             im.alpha_composite(e, (int(W / 2 - e.width / 2), int((H - rh) / 2 - e.height - 10)))
+        draw_stickers(im, s.get("roast_stickers"), lt)
         im.alpha_composite(lg, (W - lg.width - 30, 30))
         im.alpha_composite(srcl)
         return im
