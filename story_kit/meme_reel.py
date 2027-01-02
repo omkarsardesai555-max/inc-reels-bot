@@ -1,160 +1,194 @@
-"""Danve-style meme reels: short, one real photo, one sarcastic line.
+"""Danve-style meme reels: meme layout (white caption band + real photo), roast tone,
+laughing sound instead of news music.
 
-Two formats (reel.json "format"):
-  tana  (~6 s): person's real photo, their on-record words on top (readable from frame 0),
-                the sarcastic line slams in at 2.2 s, held to the end.
-  uturn (~8.5 s): split screen. Top "तेव्हा" (B&W photo + old statement, date),
-                bottom "आता" (colour photo + what happened / said later) slides in at 2.0 s,
-                then the punch on red at 6.0 s.
+Formats (reel.json "format"):
+  tana  (~6.5 s): white band on top with the setup line (what they said, casual),
+                  real photo below. At 2.0 s the face zooms in, shakes, and the roast line
+                  slams in big over the photo, with emojis; the laugh starts there.
+  uturn (~8.5 s): meme two panel. Top "<year> चे <name> <emoji>" + old line (B&W),
+                  bottom panel slides in at 2.0 s with the new line; roast on red at 5.8 s.
 
-reel.json:
-  tana : {"format":"tana","label":"नवनाथ बन (भाजप), 1 जानेवारी:","quote":"...","tana":"... *hl* ...","photos":[p]}
-  uturn: {"format":"uturn","then_label":"तेव्हा · 13 सप्टेंबर 2021","then":"...","now_label":"आता · जुलै 2023",
-          "now":"...","punch":"...","photos":[then_photo, now_photo]}
-usage: python3 meme_reel.py reel.json out.mp4 out.jpg [--no-music]
+reel.json keys:
+  tana : format, setup, roast, emoji (e.g. "😂😂"), src (tiny source line), photos [p]
+  uturn: format, then_tag, then, now_tag, now, roast, emoji, src, photos [p_then, p_now]
+  Emojis go only in tag / emoji fields (drawn with the colour emoji font), not inside text.
+usage: python3 meme_reel.py reel.json out.mp4 out.jpg [--sfx laugh.mp3] [--sfx-at S] [--no-audio]
+Audio: no background music. --sfx (a laugh) starts at the roast moment (default: 2.0 s for tana,
+5.8 s for uturn). Without --sfx the reel is silent (add a laugh sound in the Instagram app).
 """
 import sys, os, json, subprocess, argparse
-from PIL import Image, ImageDraw, ImageOps, ImageEnhance
+from PIL import Image, ImageDraw, ImageOps, ImageEnhance, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import photo_reel as pr
-import simple_reel as sr
 
 W, H, FPS = 1080, 1920, 30
-WHITE, BLACK, YEL, RED = (255, 255, 255), (0, 0, 0), (255, 214, 0), (200, 0, 0)
+WHITE, BLACK, YEL, RED = (255, 255, 255), (0, 0, 0), (255, 214, 0), (210, 0, 0)
 F = pr.F
+EMOJI_FONT = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 
 
-def text_layer(txt, size, y, maxw=960, rows=5, minsize=52, col=WHITE, hl=YEL, stroke=7):
-    size = pr.fit(txt, "mxb", size, maxw, rows, minsize)
-    rs, h = pr.stroke_rows(txt, "mxb", size, W / 2, y, maxw, col=col, hl=hl, stroke=stroke, lh=1.16)
+def emoji_img(s, px):
+    """Render an emoji string with the colour emoji font, scaled to px height."""
+    if not s: return None
+    try:
+        f = ImageFont.truetype(EMOJI_FONT, 109)
+    except Exception:
+        return None
+    w = int(f.getlength(s)) + 20
+    im = Image.new("RGBA", (w, 140), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((10, 0), s, font=f, embedded_color=True)
+    bb = im.getbbox()
+    if not bb: return None
+    im = im.crop(bb)
+    return im.resize((max(1, int(im.width * px / im.height)), px), Image.LANCZOS)
+
+
+def rows_layer(txt, size, y, maxw=960, maxrows=4, minsize=50, col=WHITE, hl=YEL, stroke=8):
+    size = pr.fit(txt, "mxb", size, maxw, maxrows, minsize)
+    rs, y2 = pr.stroke_rows(txt, "mxb", size, W / 2, y, maxw, col=col, hl=hl, stroke=stroke, lh=1.14)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     for r in rs: lay.alpha_composite(r)
-    return lay, h
+    return lay, y2 - y
 
 
-def measure(txt, size, maxw=960, rows=5, minsize=52):
-    size = pr.fit(txt, "mxb", size, maxw, rows, minsize)
-    n = len(pr.wrap(txt, F("mxb", size), maxw))
-    return n * size * 1.16
+def text_h(txt, size, maxw=960, maxrows=4, minsize=50):
+    size = pr.fit(txt, "mxb", size, maxw, maxrows, minsize)
+    return len(pr.wrap(txt, F("mxb", size), maxw)) * size * 1.14
 
 
-def chip(d, text, cx, y, fill, size=46):
-    f = F("mxb", size); tw = f.getlength(text)
-    d.rounded_rectangle((cx - tw / 2 - 28, y, cx + tw / 2 + 28, y + size + 30), radius=14, fill=fill)
-    d.text((cx, y + size + 8), text, font=f, fill=BLACK if fill == YEL else WHITE, anchor="ms")
-    return size + 30
+def small(d, txt, y, col=(120, 120, 120), size=30):
+    d.text((W / 2, y), txt, font=F("mxb", size), fill=col, anchor="ms")
 
 
 def tana(s, photos):
     p, fc = photos[0]
-    src = ImageEnhance.Contrast(pr.load(p)).enhance(1.08)
-    lg = pr.logo(84, dark=True)
-    # top: label + quote on a dark gradient
-    top = sr.shade("top", 245)
-    qh = measure(s["quote"], 76, rows=4)
-    lab = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lab)
-    ch = chip(d, s["label"], W / 2, 170, RED)
-    q, _ = text_layer(s["quote"], 76, 170 + ch + 24, rows=4)
-    # bottom: the tana line
-    bot = sr.shade("bottom", 250)
-    th = measure(s["tana"], 120, rows=3, minsize=70)
-    t, _ = text_layer(s["tana"], 120, H - 300 - th, rows=3, minsize=70, stroke=9)
-    dur = 6.0
+    src = ImageEnhance.Contrast(pr.load(p)).enhance(1.1)
+    band_h = int(max(380, text_h(s["setup"], 74, 980) + 170))
+    band = Image.new("RGBA", (W, band_h), WHITE + (255,))
+    t, th = rows_layer(s["setup"], 74, 0, 980, col=BLACK, hl=RED, stroke=0)
+    band.alpha_composite(t.crop((0, 0, W, band_h)), (0, int((band_h - th) / 2) + 10))
+    lg = pr.logo(70, dark=False)
+    band.alpha_composite(lg, (W - lg.width - 30, band_h - lg.height - 14)) if lg else None
+    ph = H - band_h
+    rh = text_h(s["roast"], 124, 980, 3, 72)
+    shade = Image.new("RGBA", (W, ph), (0, 0, 0, 0))
+    shade.putalpha(pr.alpha_grad(W, ph, 0, 235, 2.2))
+    ry = H - 230 - rh
+    roast, _ = rows_layer(s["roast"], 124, ry, 980, 3, 72, stroke=10)
+    emo = emoji_img(s.get("emoji", "😂😂"), 130)
+    srcl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); small(ImageDraw.Draw(srcl), s.get("src", ""), H - 50, (200, 200, 200), 28)
+    T, dur = 2.0, 6.5
 
     def frame(tt):
-        im = pr.cover(src, W, H, (fc[0], fc[1] - 0.02), 1.18 - 0.08 * pr.eo(tt / dur)).convert("RGBA")
-        im.alpha_composite(top); im.alpha_composite(lab); im.alpha_composite(q)
-        if tt >= 2.2:
-            k = (tt - 2.2) / 0.3
-            im.alpha_composite(bot)
-            dx, dy = pr.shake(tt, 2.25, 18, 0.35)
-            o = pr.transform(t, min(1, k * 3), dx=dx, dy=dy, scale=1.5 - 0.5 * pr.eob(k))
+        z = 1.08 if tt < T else 1.08 + 0.32 * pr.eob(min(1, (tt - T) / 0.25))
+        foc = (fc[0], fc[1])
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+        photo = pr.cover(src, W, ph, foc, z).convert("RGBA")
+        if tt >= T: photo.alpha_composite(shade)
+        dx, dy = pr.shake(tt, T, 22, 0.4)
+        im.alpha_composite(photo, (dx, band_h + dy))
+        im.alpha_composite(band, (0, 0))
+        if tt >= T:
+            k = (tt - T) / 0.25
+            o = pr.transform(roast, min(1, k * 3), scale=1.6 - 0.6 * pr.eob(k))
             if o is not None: im.alpha_composite(o)
-        im.alpha_composite(lg, (40, 46))
+            if emo is not None and tt >= T + 0.25:
+                e = emo.rotate(8 * ((int(tt * 6) % 2) * 2 - 1), expand=True, resample=Image.BICUBIC)
+                im.alpha_composite(e, (int(W / 2 - e.width / 2), int(ry - e.height - 20)))
+        im.alpha_composite(srcl)
         return im
-    return frame, dur, 2.8
+    return frame, dur, T + 0.6, T
 
 
 def uturn(s, photos):
     (p1, f1), (p2, f2) = photos[0], photos[-1]
     half = H // 2
     a = ImageEnhance.Contrast(ImageOps.grayscale(pr.load(p1)).convert("RGB")).enhance(1.3)
-    b = ImageEnhance.Contrast(pr.load(p2)).enhance(1.08)
-    A = pr.cover(a, W, half, f1, 1.1).convert("RGBA")
-    B = pr.cover(b, W, half, f2, 1.1).convert("RGBA")
-    # dark wash bottom of each half for text
-    def wash():
-        g = pr.alpha_grad(W, half, 60, 235, 1.2) if hasattr(pr, "alpha_grad") else None
-        im = Image.new("RGBA", (W, half), (0, 0, 0, 0))
-        if g is not None:
-            im = Image.new("RGBA", (W, half), (0, 0, 0, 255)); im.putalpha(g if g.mode == "L" else g.convert("L"))
-        else:
-            im = Image.new("RGBA", (W, half), (0, 0, 0, 150))
-        return im
-    A.alpha_composite(wash()); B.alpha_composite(wash())
-    def half_text(img, label, txt, fill):
-        lay = Image.new("RGBA", (W, half), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-        th = measure(txt, 70, rows=4, minsize=48)
-        y0 = half - 60 - th
-        ch = chip(d, label, W / 2, int(y0 - 100), fill)
-        big = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        t, _ = text_layer(txt, 70, y0, rows=4, minsize=48)
-        lay.alpha_composite(t.crop((0, 0, W, half)))
-        img = img.copy(); img.alpha_composite(lay); return img
-    A = half_text(A, s["then_label"], s["then"], (90, 90, 90))
-    B = half_text(B, s["now_label"], s["now"], RED)
-    lg = pr.logo(76, dark=True)
-    punch = sr.punch_card({"punch": s["punch"]}, (p2, f2), YEL)
-    t_now, t_punch, dur = 2.0, 6.0, 8.3
+    b = ImageEnhance.Contrast(pr.load(p2)).enhance(1.1)
 
-    def frame(tt):
-        if tt >= t_punch:
-            im = punch(tt - t_punch)
-            if tt - t_punch < 0.2:
-                prev = frame_split(t_punch - 0.01)
-                im = pr._wipe(prev, im, (tt - t_punch) / 0.2, RED)
-            return im
-        return frame_split(tt)
+    def panel(img, foc, tag, txt, tagcol):
+        P = pr.cover(img, W, half, foc, 1.12).convert("RGBA")
+        sh = Image.new("RGBA", (W, half), (0, 0, 0, 0)); sh.putalpha(pr.alpha_grad(W, half, 40, 225, 1.4)); P.alpha_composite(sh)
+        d = ImageDraw.Draw(P)
+        # tag: meme style, big, top left on a solid block
+        f = F("mxb", 66); tagtxt = tag.split("|")[0].strip(); e = tag.split("|")[1].strip() if "|" in tag else ""
+        tw = f.getlength(tagtxt)
+        d.rectangle((0, 24, tw + 60 + (90 if e else 0), 124), fill=tagcol)
+        d.text((30, 100), tagtxt, font=f, fill=BLACK if tagcol == YEL else WHITE, anchor="ls")
+        ei = emoji_img(e, 70)
+        if ei is not None: P.alpha_composite(ei, (int(tw + 50), 40))
+        th = text_h(txt, 80, 980, 3, 52)
+        t, _ = rows_layer(txt, 80, half - 50 - th, 980, 3, 52)
+        P.alpha_composite(t.crop((0, 0, W, half)))
+        return P
+    A = panel(a, f1, s["then_tag"], s["then"], (70, 70, 70))
+    B = panel(b, f2, s["now_tag"], s["now"], YEL)
+    q = emoji_img("🤔", 160)
+    lg = pr.logo(66, dark=True)
+    # roast card
+    back = pr.red_grade(pr.cover(pr.load(p2), W, H, f2, 1.3)).convert("RGBA")
+    back.alpha_composite(Image.new("RGBA", (W, H), (120, 0, 0, 190)))
+    rh = text_h(s["roast"], 128, 960, 4, 72)
+    roast, _ = rows_layer(s["roast"], 128, (H - rh) / 2 + 60, 960, 4, 72, stroke=10)
+    emo = emoji_img(s.get("emoji", "😂😂"), 150)
+    srcl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); small(ImageDraw.Draw(srcl), s.get("src", ""), H - 40, (215, 215, 215), 26)
+    TN, TR, dur = 2.0, 5.8, 8.5
 
-    def frame_split(tt):
+    def split(tt):
         im = Image.new("RGBA", (W, H), (0, 0, 0, 255))
         im.alpha_composite(A, (0, 0))
-        if tt >= t_now:
-            k = pr.eo((tt - t_now) / 0.35)
-            im.alpha_composite(B, (0, int(half + (1 - k) * half)))
-            d = ImageDraw.Draw(im)
-            d.rectangle((0, half - 6, W, half + 6), fill=YEL)
-        else:
-            d = ImageDraw.Draw(im)
-            d.rectangle((0, half - 6, W, half + 6), fill=YEL)
-            f = F("mxb", 130)
-            d.text((W / 2, half + half / 2 + 45), "आता?", font=f, fill=YEL, anchor="ms", stroke_width=8, stroke_fill=BLACK)
-        im.alpha_composite(lg, (40, 46))
+        if tt >= TN:
+            k = pr.eo((tt - TN) / 0.3)
+            im.alpha_composite(B, (int((1 - k) * W), half))
+        elif q is not None:
+            e = q.rotate(10 * ((int(tt * 4) % 2) * 2 - 1), expand=True)
+            im.alpha_composite(e, (int(W / 2 - e.width / 2), int(half + half / 2 - e.height / 2)))
+        ImageDraw.Draw(im).rectangle((0, half - 5, W, half + 5), fill=WHITE)
+        im.alpha_composite(lg, (W - lg.width - 30, 30))
+        if tt < TN: im.alpha_composite(srcl)
         return im
-    return frame, dur, 3.0
+
+    def frame(tt):
+        if tt < TR: return split(tt)
+        lt = tt - TR
+        im = back.copy()
+        dx, dy = pr.shake(lt, 0.02, 20, 0.4)
+        o = pr.transform(roast, min(1, lt / 0.08), dx=dx, dy=dy, scale=1.5 - 0.5 * pr.eob(lt / 0.3))
+        if o is not None: im.alpha_composite(o)
+        if emo is not None and lt > 0.25:
+            e = emo.rotate(8 * ((int(lt * 6) % 2) * 2 - 1), expand=True)
+            im.alpha_composite(e, (int(W / 2 - e.width / 2), int((H - rh) / 2 - e.height - 10)))
+        im.alpha_composite(lg, (W - lg.width - 30, 30))
+        im.alpha_composite(srcl)
+        return im
+    return frame, dur, TN + 1.0, TR
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("json"); ap.add_argument("mp4"); ap.add_argument("jpg")
-    ap.add_argument("--no-music", action="store_true"); ap.add_argument("--music", default=None)
+    ap.add_argument("--sfx", default=None); ap.add_argument("--sfx-at", type=float, default=None)
+    ap.add_argument("--no-audio", action="store_true")
     a = ap.parse_args()
     s = json.load(open(a.json, encoding="utf-8"))
     photos = [(os.path.join(pr.ROOT, p) if not os.path.isabs(p) else p) for p in s["photos"]]
     photos = [(p, pr.focus_of(p)) for p in photos]
-    frame, dur, cover_t = {"tana": tana, "uturn": uturn}[s["format"]](s, photos)
+    frame, dur, cover_t, roast_t = {"tana": tana, "uturn": uturn}[s["format"]](s, photos)
     tmp = a.mp4 + ".tmp.mp4"
     base = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
-    if a.no_music:
-        cmd = base + ["-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-t", str(dur), "-movflags", "+faststart", tmp]
-    else:
-        music = a.music or pr.pick_music(s)
-        cmd = base + ["-stream_loop", "-1", "-i", music, "-filter_complex",
-                      f"[0:v]format=yuv420p[v];[1:a]atrim=0:{dur},afade=t=out:st={dur - 0.6}:d=0.6[a]",
+    if a.sfx and not a.no_audio:
+        at = int(1000 * (a.sfx_at if a.sfx_at is not None else roast_t))
+        cmd = base + ["-i", a.sfx, "-filter_complex",
+                      f"[0:v]format=yuv420p[v];[1:a]adelay={at}|{at},apad,atrim=0:{dur},afade=t=out:st={dur - 0.4}:d=0.4[a]",
                       "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
                       "-c:a", "aac", "-b:a", "192k", "-t", str(dur), "-movflags", "+faststart", tmp]
+    else:
+        # silent stereo track so Instagram treats it as a normal video
+        cmd = base + ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-map", "0:v", "-map", "1:a",
+                      "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+                      "-c:a", "aac", "-t", str(dur), "-movflags", "+faststart", tmp]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     cover = None
     for i in range(int(FPS * dur)):
